@@ -78,7 +78,7 @@ export function litMaterial(opts, styles = 1, region = null, detail = null) {
     if (detail) {
       // reboco real (foto CC0): some com a distância (sem cintilar) e não mexe nas janelas (só onde o atlas é parede)
       sh.uniforms.uDetail = { value: detail };
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uDetail;' + (region ? '' : '\nvarying vec3 vWP;'))
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uDetail;\nvarying vec3 vWP;')
         .replace('#include <color_fragment>', `#include <color_fragment>
 { float dd = texture2D(uDetail, vec2(vWP.x + vWP.z, vWP.y) * 0.5).r * 2.0;
   float fade = 1.0 - smoothstep(60.0, 160.0, length(vWP - cameraPosition));
