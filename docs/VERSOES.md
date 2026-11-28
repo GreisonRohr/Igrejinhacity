@@ -121,6 +121,8 @@ indicado e no tag local `etapa-N-*`).
 - Noite: céu em degradê, luar mais claro, janelas e vitrines variando uma a uma, vitrines com interior.
 - 14/14 suítes nos dois modos; cidade 724 chamadas / 2262k triângulos / 128 MB; estável 716 / 2245k / 118 MB.
 - Imagens: `docs/lote2/`.
+- Fora do lote: altura pela sombra (testada, sem correlação — `docs/auditoria-geo.md`); avatares baixados do
+  Sketchfab são todos Ready Player Me relicenciados (licença incerta, alguns "meu avatar" = pessoa real): não usados.
 
 ## Principal — Cidade pelas quadras + Lote visual 1 (28/11/2026)
 - Link principal: https://claude.ai/artifact/CNZdd4ZmBTbs9efaZmNJzF (versão 1795889852-1039)

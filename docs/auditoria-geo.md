@@ -164,3 +164,16 @@ Ordem de grandeza: **60–70% do ajuste manual de malha urbana** do centro, e o 
    eixo a menos de 0,5 m do centro do vão.
 
 Piloto sugerido: aplicar os passos 2–5 na caixa da praça (já testada), comparar, e só então estender ao centro.
+
+## Teste: altura dos prédios pela sombra na ortofoto (28/11/2026) — não serve
+
+Medição por raios na direção da sombra (azimute achado nos prédios altos: ~195° no jogo, foto de manhã), comprimento da
+faixa escura a partir das arestas do lado da sombra, comparado com os pavimentos do cadastro (`scripts/estudos/`).
+Resultado: **nenhuma correlação** — mediana de 2–4 m de sombra para casas térreas e para prédios de 8+ pavimentos.
+Causas vistas na foto (`docs/lote2/altura-sombra-predios-altos.jpg`):
+- sol alto: Monaco (14 pav.) e Dom Vidal (11 pav.) fazem só alguns metros de sombra;
+- a imagem não é ortofoto verdadeira: prédio alto aparece inclinado (a fachada lateral inteira aparece ao lado da
+  planta), e é essa fachada que fica escura, não a sombra;
+- plantas do Google deslocadas em relação à foto (até ~5 m).
+Altura segue: cadastro (prédios grandes) → OSM → sorteio. Alternativas: deslocamento por relevo (precisa do centro
+de cada foto do voo), levantamento manual dos ~150 prédios do centro, ou dado de altura de outra fonte.
