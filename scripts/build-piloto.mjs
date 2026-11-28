@@ -20,12 +20,23 @@ export const ETAPAS = [
   { nome: 'Centro norte (até a Igreja e o Centro Administrativo)', r: [-130, -480, 360, -60] },
   { nome: 'Centro, faixa leste até o arroio', r: [360, -300, 640, 330] },
 ];
-const ETAPA = Math.max(1, Math.min(ETAPAS.length, +(process.env.PILOTO_ETAPA || 1)));
-const AREAS = ETAPAS.slice(0, ETAPA).map(e => ({ x0: e.r[0], z0: e.r[1], x1: e.r[2], z1: e.r[3] }));
-export const BOX = { x0: Math.min(...AREAS.map(a => a.x0)), z0: Math.min(...AREAS.map(a => a.z0)), x1: Math.max(...AREAS.map(a => a.x1)), z1: Math.max(...AREAS.map(a => a.z1)) };
-console.log('ETAPA', ETAPA, '—', ETAPAS[ETAPA - 1].nome, '| áreas', AREAS.length);
+// PILOTO_ETAPA=cidade: região = células de 200 m que têm quadra da Prefeitura (a cidade toda de uma vez)
+const CIDADE = process.env.PILOTO_ETAPA === 'cidade';
+ETAPAS.push({ nome: 'Cidade inteira (todas as quadras da Prefeitura)', r: [0, 0, 0, 0] });
+const ETAPA = CIDADE ? ETAPAS.length : Math.max(1, Math.min(ETAPAS.length - 1, +(process.env.PILOTO_ETAPA || 1)));
+const AREAS = CIDADE ? [] : ETAPAS.slice(0, ETAPA).map(e => ({ x0: e.r[0], z0: e.r[1], x1: e.r[2], z1: e.r[3] }));
+const CELLS = new Set();
+if (CIDADE) for (const f of JSON.parse(fs.readFileSync('data/raw/geoigrejinha/quadras.geojson')).features) for (const pg of f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates) {
+  const p = pg[0].map(c => toXZ(c[1], c[0])); let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity; for (const [x, z] of p) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+  // célula com quadra (borda incluída): a rua entre duas quadras sempre cai numa célula da região
+  for (let a = Math.floor((x0 - 20) / 200); a <= Math.floor((x1 + 20) / 200); a++) for (let b = Math.floor((z0 - 20) / 200); b <= Math.floor((z1 + 20) / 200); b++) CELLS.add(a + ',' + b);
+}
+const cellXs = [...CELLS].map(k => k.split(',').map(Number));
+export const BOX = CIDADE ? { x0: Math.min(...cellXs.map(c => c[0])) * 200, z0: Math.min(...cellXs.map(c => c[1])) * 200, x1: (Math.max(...cellXs.map(c => c[0])) + 1) * 200, z1: (Math.max(...cellXs.map(c => c[1])) + 1) * 200 }
+  : { x0: Math.min(...AREAS.map(a => a.x0)), z0: Math.min(...AREAS.map(a => a.z0)), x1: Math.max(...AREAS.map(a => a.x1)), z1: Math.max(...AREAS.map(a => a.z1)) };
+console.log('ETAPA', ETAPA, '—', ETAPAS[ETAPA - 1].nome, '| áreas', AREAS.length, '| células', CELLS.size);
 const FADE = 30;                       // a correção do eixo some em 30 m fora da caixa
-const T = 5;                           // ladrilho = célula do terreno (terrain.json: cell 5, origem múltipla de 5)
+const T = +(process.env.PILOTO_T || 5);                           // ladrilho = célula do terreno (terrain.json: cell 5, origem múltipla de 5)
 const URBAN = new Set(['primary', 'secondary', 'tertiary', 'residential', 'living_street', 'primary_link', 'secondary_link', 'tertiary_link']);
 const VEH = r => !r.br && (URBAN.has(r.k) || r.k === 'service' || r.k === 'unclassified');
 const r2 = v => Math.round(v * 100) / 100;
@@ -34,8 +45,10 @@ const smoothstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b
 
 const W = JSON.parse(zlib.gunzipSync(Buffer.from(JSON.parse(fs.readFileSync('public/data/world.data.json')).gzip_base64, 'base64')));
 const roads = W.roads;
-const inBox = (x, z, m = 0) => AREAS.some(A => x > A.x0 - m && x < A.x1 + m && z > A.z0 - m && z < A.z1 + m);   // região = união das áreas
-const fadeAt = (x, z) => { let d = Infinity; for (const A of AREAS) { const dx = Math.max(A.x0 - x, 0, x - A.x1), dz = Math.max(A.z0 - z, 0, z - A.z1); d = Math.min(d, Math.hypot(dx, dz)); } return 1 - Math.min(1, d / FADE); };
+const inCells = (x, z, m) => { if (m < 0) return [[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]].every(([a, b]) => inCells(x + a, z + b, 0));
+  for (let a = Math.floor((x - m) / 200); a <= Math.floor((x + m) / 200); a++) for (let b = Math.floor((z - m) / 200); b <= Math.floor((z + m) / 200); b++) if (CELLS.has(a + ',' + b)) return true; return false; };
+const inBox = (x, z, m = 0) => CIDADE ? inCells(x, z, m) : AREAS.some(A => x > A.x0 - m && x < A.x1 + m && z > A.z0 - m && z < A.z1 + m);   // região = união das áreas
+const fadeAt = (x, z) => { if (CIDADE) { if (inCells(x, z, 0)) return 1; for (let m = 5; m <= FADE; m += 5) if (inCells(x, z, m)) return 1 - m / FADE; return 0; } let d = Infinity; for (const A of AREAS) { const dx = Math.max(A.x0 - x, 0, x - A.x1), dz = Math.max(A.z0 - z, 0, z - A.z1); d = Math.min(d, Math.hypot(dx, dz)); } return 1 - Math.min(1, d / FADE); };
 
 /* ---------- quadras ---------- */
 const signedArea = p => { let s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; s += a[0] * b[1] - b[0] * a[1]; } return s / 2; };
@@ -227,7 +240,7 @@ const P = r => newP.get(r) || r.p;
 /* ---------- 2. meio-fio das quadras ---------- */
 const vehSegs = new SegGrid(20);
 for (const [r, sp] of spec) { const p = P(r); for (let i = 0; i < p.length - 1; i++) vehSegs.add({ a: p[i], b: p[i + 1], r, sp }); }
-const curbPolys = [], cornerSet = new Set();
+const curbPolys = [], cornerSet = new Set(), walkPieces = [], walkStrips = [];   // calçada: faixas por aresta + leque por quina (sem recorte)
 for (const p of blocks) {
   if (!p.some(([x, z]) => inBox(x, z, 40))) continue;
   const n = p.length, E = p.map((a, i) => { const b = p[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return { a, b, L, dx: (b[0] - a[0]) / L, dz: (b[1] - a[1]) / L, nx: (b[1] - a[1]) / L, nz: -(b[0] - a[0]) / L }; });
@@ -252,9 +265,9 @@ for (const p of blocks) {
   // estatística: perímetro com calçada
   { const per = E.reduce((a, e) => a + e.L, 0), comW = E.reduce((a, e) => a + (e.w > 0 ? e.L : 0), 0); (globalThis.__perim ||= []).push([Math.round(per), Math.round(100 * comW / per), Math.round(p[0][0]), Math.round(p[0][1])]); }
   // contorno do meio-fio
-  const out = [];
+  const out = [], endPt = new Array(n), startPt = new Array(n);
   for (let i = 0; i < n; i++) {
-    const e0 = E[(i - 1 + n) % n], e1 = E[i], P0 = p[i], w0 = e0.w, w1 = e1.w;
+    const e0 = E[(i - 1 + n) % n], e1 = E[i], P0 = p[i], w0 = e0.w, w1 = e1.w, i0 = (i - 1 + n) % n;
     const cross = e0.dx * e1.dz - e0.dz * e1.dx;
     if (w0 > 0 && w1 > 0 && cross > 0.05) {   // quina convexa: arco tangente às duas linhas do meio-fio
       let Rc = Math.max(4.0, w0, w1), C, T1, T2;
@@ -267,16 +280,23 @@ for (const p of blocks) {
       }
       let a0 = Math.atan2(e0.nz, e0.nx), a1 = Math.atan2(e1.nz, e1.nx); while (a1 < a0) a1 += Math.PI * 2;
       const st = Math.max(2, Math.ceil((a1 - a0) / (12 * Math.PI / 180)));
-      for (let s = 0; s <= st; s++) { const an = a0 + (a1 - a0) * s / st, q = [C[0] + Math.cos(an) * Rc, C[1] + Math.sin(an) * Rc]; out.push(q); if (s > 0) cornerSet.add(out.length - 1 + ':' + curbPolys.length); }
+      const arc = [];
+      for (let s = 0; s <= st; s++) { const an = a0 + (a1 - a0) * s / st, q = [C[0] + Math.cos(an) * Rc, C[1] + Math.sin(an) * Rc]; out.push(q); arc.push(q); if (s > 0) cornerSet.add(out.length - 1 + ':' + curbPolys.length); }
+      endPt[i0] = arc[0]; startPt[i] = arc.at(-1); walkPieces.push([P0, ...arc]);   // leque da quina a partir do vértice da quadra
     } else {
       // quina côncava ou lado sem calçada: encontro das duas linhas (limitado)
       const A = [P0[0] + e0.nx * w0, P0[1] + e0.nz * w0], B = [P0[0] + e1.nx * w1, P0[1] + e1.nz * w1], den = e0.dx * e1.dz - e0.dz * e1.dx;
-      if (Math.abs(den) < 0.05) { out.push(A); if (Math.hypot(A[0] - B[0], A[1] - B[1]) > 0.01) out.push(B); continue; }
+      if (Math.abs(den) < 0.05) { out.push(A); if (Math.hypot(A[0] - B[0], A[1] - B[1]) > 0.01) out.push(B); endPt[i0] = A; startPt[i] = B; if (w0 > 0 || w1 > 0) walkPieces.push([P0, A, B]); continue; }
       const t = ((B[0] - A[0]) * e1.dz - (B[1] - A[1]) * e1.dx) / den, M = [A[0] + e0.dx * t, A[1] + e0.dz * t];
-      if (Math.hypot(M[0] - P0[0], M[1] - P0[1]) > 3 * Math.max(w0, w1, 0.5)) { out.push(A, B); } else out.push(M);
+      if (Math.hypot(M[0] - P0[0], M[1] - P0[1]) > 3 * Math.max(w0, w1, 0.5)) { out.push(A, B); endPt[i0] = A; startPt[i] = B; if (w0 > 0 || w1 > 0) walkPieces.push([P0, A, B]); }
+      else { out.push(M); endPt[i0] = M; startPt[i] = M; if (cross > 0.05 && (w0 > 0 || w1 > 0)) walkPieces.push([P0, A, M, B]); }
     }
   }
   curbPolys.push(out.map(q => [r2(q[0]), r2(q[1])]));
+  // faixa de calçada ao longo de cada aresta (pedaços de até 4 m: acompanha o terreno)
+  for (let i = 0; i < n; i++) { const e = E[i]; if (!(e.w > 0) || !startPt[i] || !endPt[i]) continue;
+    const a = p[i], b = p[(i + 1) % n], S0 = startPt[i], S1 = endPt[i], k = Math.max(1, Math.ceil(e.L / 4)), L = (A, B, t) => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t];
+    const st = []; for (let s = 0; s <= k; s++) st.push(L(a, b, s / k), L(S0, S1, s / k)); walkStrips.push(st); }
 }
 
 /* ---------- 3. canteiros centrais ---------- */
@@ -379,32 +399,29 @@ sets.forEach((P2, pi) => { P2.pi = pi; let x0 = Infinity, z0 = Infinity, x1 = -I
   P2.p.forEach((a, i) => { const b = P2.p[(i + 1) % P2.p.length]; if (Math.abs(b[1] - a[1]) < 1e-9 && Math.abs(b[0] - a[0]) < 1e-9) return; const e = { a, b, pi }; edges.push(e); polyGrid.add(e); }); });
 const bbGrid = new Map(); sets.forEach(P2 => { for (let i = Math.floor(P2.bb[0] / 20); i <= Math.floor(P2.bb[2] / 20); i++) for (let j = Math.floor(P2.bb[1] / 20); j <= Math.floor(P2.bb[3] / 20); j++) { const k = i + ',' + j; (bbGrid.get(k) || bbGrid.set(k, []).get(k)).push(P2); } });
 const classify = (x, z) => { let w = null; for (const P2 of bbGrid.get(Math.floor(x / 20) + ',' + Math.floor(z / 20)) || []) { if ((w && P2.c <= w.c) || x < P2.bb[0] || x > P2.bb[2] || z < P2.bb[1] || z > P2.bb[3]) continue; if (inPoly(x, z, P2.p)) w = P2; } return code(w); };
-const quads = { 1: [], 2: [], 3: [], 4: [] };
-const segX = (e, z) => e.a[0] + (e.b[0] - e.a[0]) * (z - e.a[1]) / (e.b[1] - e.a[1]);
-for (let tx = Math.floor(BOX.x0 / T) * T; tx < BOX.x1; tx += T) for (let tz = Math.floor(BOX.z0 / T) * T; tz < BOX.z1; tz += T) {
-  const x0 = tx, x1 = tx + T, z0 = tz, z1 = tz + T; if (!inBox(tx + T / 2, tz + T / 2)) continue;
-  const es = [...polyGrid.near(x0, z0, x1, z1)].filter(e => Math.max(e.a[0], e.b[0]) >= x0 && Math.min(e.a[0], e.b[0]) <= x1 && Math.max(e.a[1], e.b[1]) >= z0 && Math.min(e.a[1], e.b[1]) <= z1);
-  const zs = new Set([z0, z1]);
-  for (const e of es) { for (const q of [e.a, e.b]) if (q[1] > z0 && q[1] < z1) zs.add(q[1]);
-    for (const X of [x0, x1]) { if ((e.a[0] - X) * (e.b[0] - X) < 0) { const zz = e.a[1] + (e.b[1] - e.a[1]) * (X - e.a[0]) / (e.b[0] - e.a[0]); if (zz > z0 && zz < z1) zs.add(zz); } } }
-  for (let i = 0; i < es.length; i++) for (let j = i + 1; j < es.length; j++) {   // cruzamentos de arestas
-    const A = es[i], B = es[j], d1x = A.b[0] - A.a[0], d1z = A.b[1] - A.a[1], d2x = B.b[0] - B.a[0], d2z = B.b[1] - B.a[1], den = d1x * d2z - d1z * d2x; if (Math.abs(den) < 1e-12) continue;
-    const t = ((B.a[0] - A.a[0]) * d2z - (B.a[1] - A.a[1]) * d2x) / den, u = ((B.a[0] - A.a[0]) * d1z - (B.a[1] - A.a[1]) * d1x) / den;
-    if (t > 0 && t < 1 && u > 0 && u < 1) { const zz = A.a[1] + d1z * t; if (zz > z0 && zz < z1) zs.add(zz); } }
-  const Z = [...zs].sort((a, b) => a - b);
-  for (let s = 0; s < Z.length - 1; s++) {
-    const za = Z[s], zb = Z[s + 1]; if (zb - za < 1e-4) continue; const zm = (za + zb) / 2;
-    const act = es.filter(e => Math.min(e.a[1], e.b[1]) < zm && Math.max(e.a[1], e.b[1]) > zm).map(e => ({ e, xa: segX(e, za), xb: segX(e, zb), xm: segX(e, zm) })).filter(o => o.xm > x0 && o.xm < x1).sort((a, b) => a.xm - b.xm);
-    // estado inicial na borda esquerda do ladrilho (teste de ponto), depois alterna a paridade de cada polígono
-    const inside = new Map(); const cls = () => { let w = null; for (const [pi, v] of inside) if (v && (!w || sets[pi].c > w.c)) w = sets[pi]; return code(w); };
-    for (const P2 of bbGrid.get(Math.floor((x0 + 0.001) / 20) + ',' + Math.floor(zm / 20)) || []) if (!(x0 + 1e-4 < P2.bb[0] || x0 > P2.bb[2] || zm < P2.bb[1] || zm > P2.bb[3])) { if (inPoly(x0 + 1e-4, zm, P2.p)) inside.set(P2.pi, true); }
-    // polígonos que começam dentro do ladrilho, à direita de x0, entram pelo cruzamento da aresta (paridade)
-    let L = { a: x0, b: x0 }, c = cls();
-    const emit = (R) => { if (c > 0 && (R.a - L.a > 1e-4 || R.b - L.b > 1e-4)) quads[c].push(r2(L.a), r2(za), r2(R.a), r2(za), r2(R.b), r2(zb), r2(L.b), r2(zb)); };
-    for (const o of act) { inside.set(o.e.pi, !inside.get(o.e.pi)); const c2 = cls(); if (c2 !== c) { const R = { a: o.xa, b: o.xb }; emit(R); L = R; c = c2; } }
-    emit({ a: x1, b: x1 });
-  }
+// ---------- peças de desenho (v3): sem recorte booleano; cada peça é convexa ou em leque a partir do 1º ponto ----------
+const asphPieces = [], asphStrips = [];
+for (const [r, sp] of spec) {   // faixa de cada via, de 2 em 2 m, do eixo até o meio-fio/quadra/canteiro (raio)
+  const { S } = resampleArc(P(r), 2); if (!S.some(q => inBox(q.x, q.z, 10))) continue;
+  const E = S.map(q => [1, -1].map(sg => { const m = sp.half + 6, t = rayE(q.x, q.z, q.nx * sg, q.nz * sg, m); return t < m ? t + 0.05 : sp.half + 0.5; }));
+  // tira contínua (direita, esquerda) por trecho dentro da região; largura limitada a +1 m de um ponto ao vizinho
+  const Es = E.map((e, k) => [0, 1].map(j => Math.min(e[j], (E[k - 1] || e)[j] + 1, (E[k + 1] || e)[j] + 1)));
+  let st = [];
+  const flushS = () => { if (st.length >= 4) asphStrips.push(st); st = []; };
+  for (let k = 0; k < S.length; k++) { const a = S[k]; if (!inBox(a.x, a.z, 2)) { flushS(); continue; } st.push([a.x - a.nx * Es[k][1], a.z - a.nz * Es[k][1]], [a.x + a.nx * Es[k][0], a.z + a.nz * Es[k][0]]); }
+  flushS();
 }
+for (const [k2, cnt] of vehNodes) {   // cruzamento: estrela a partir do nó, cada raio até o meio-fio/quadra/canteiro
+  if (cnt < 2) continue; const [x, z] = k2.split(',').map(Number); if (!inBox(x, z)) continue;
+  const R = (nodeExt.get(k2) || 6) + 4.5, st = [[x, z]];
+  for (let i = 0; i <= 32; i++) { const an = i / 32 * Math.PI * 2, dx = Math.cos(an), dz = Math.sin(an), t = Math.min(R, rayE(x, z, dx, dz, R) + 0.05); st.push([x + dx * t, z + dz * t]); }
+  asphPieces.push(st);
+}
+const medPieces = medPolys.filter(m => m.p.some(([x, z]) => inBox(x, z)));
+const pedPieces = pedBands;
+// centímetros inteiros, 1º ponto absoluto e os demais como diferença (comprime muito melhor)
+const enc = p => { const out = []; let px = 0, pz = 0; for (const q of p) { const x = Math.round(q[0] * 100), z = Math.round(q[1] * 100); out.push(x - px, z - pz); px = x; pz = z; } return out; };
+
 
 /* ---------- 5. meio-fio onde calçada/canteiro encontram o asfalto ---------- */
 const curbs = [];   // [ax, az, bx, bz, tipo] tipo: 0 reto (concreto), 1 esquina/canteiro (amarelo)
@@ -415,12 +432,16 @@ sets.forEach((P2, pi) => {
     const a = p[i], b = p[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.02) continue;
     const k = Math.max(1, Math.ceil(L / 1.5)), nx = (b[1] - a[1]) / L, nz = -(b[0] - a[0]) / L;   // para fora (polígono anti-horário)
     const ccw = signedArea(p) > 0 ? 1 : -1;
+    let run = null;   // trechos seguidos da mesma aresta viram um segmento só (o jogo subdivide para seguir o terreno)
+    const tipo = P2.c === 2 || cornerSet.has(((i + 1) % n) + ':' + (pi - blocks.length - medPolys.length)) ? 1 : 0;
+    const end = () => { if (run) curbs.push(r2(run[0][0]), r2(run[0][1]), r2(run[1][0]), r2(run[1][1]), tipo); run = null; };
     for (let s = 0; s < k; s++) {
       const A = [a[0] + (b[0] - a[0]) * s / k, a[1] + (b[1] - a[1]) * s / k], B = [a[0] + (b[0] - a[0]) * (s + 1) / k, a[1] + (b[1] - a[1]) * (s + 1) / k], m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
-      if (!inBox(m[0], m[1])) continue;
+      if (!inBox(m[0], m[1])) { end(); continue; }
       const out = classify(m[0] + nx * ccw * 0.06, m[1] + nz * ccw * 0.06), inn = classify(m[0] - nx * ccw * 0.06, m[1] - nz * ccw * 0.06);
-      if (out === 1 && inn >= 2) curbs.push(r2(A[0]), r2(A[1]), r2(B[0]), r2(B[1]), P2.c === 2 || cornerSet.has(((i + 1) % n) + ':' + (pi - blocks.length - medPolys.length)) ? 1 : 0);
+      if (out === 1 && inn >= 2) { if (run) run[1] = B; else run = [A, B]; } else end();
     }
+    end();
   }
 });
 
@@ -459,19 +480,13 @@ console.log('transições na borda', trans.length);
 { const P2 = globalThis.__perim || []; const tot = P2.reduce((a, q) => a + q[0], 0), com = P2.reduce((a, q) => a + q[0] * q[1] / 100, 0);
   console.log('perímetro de quadra com calçada:', Math.round(100 * com / tot) + '%', '| quadras com menos de 50%:', P2.filter(q => q[1] < 50).map(q => q[1] + '%@' + q[2] + ',' + q[3]).join(' ')); }
 
-/* ---------- 6. mapa de piso (0,5 m) para andar: 0 lote, 1 asfalto, 2 calçada, 3 canteiro ---------- */
-const GC = 0.5, GW = Math.round((BOX.x1 - BOX.x0) / GC), GH = Math.round((BOX.z1 - BOX.z0) / GC), grid = new Uint8Array(GW * GH);
-for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { const x = BOX.x0 + (i + 0.5) * GC, z = BOX.z0 + (j + 0.5) * GC; grid[j * GW + i] = inBox(x, z) ? classify(x, z) : 255; }   // 255 = fora da região
-
-const data = { v: 2, etapa: ETAPA, nome: ETAPAS[ETAPA - 1].nome, areas: AREAS, fonte: 'GEO Igrejinha — Quadras (camada 7577); eixos OSM centrados entre as quadras', box: BOX, fade: FADE,
-  grandes: bstat.lista || [], testRoads: [...spec.keys()].filter(r => URBAN.has(r.k) && !r.k.endsWith('_link') && !ring.has(r)).map(r => roads.indexOf(r)), pedAreas: pedBands, trans, rings: loops.map(l => l.map(q => roads.indexOf(q))), ringGeo: loops.map(l => { const pts = l.flatMap(q => P(q)), cx = pts.reduce((a, q) => a + q[0], 0) / pts.length, cz = pts.reduce((a, q) => a + q[1], 0) / pts.length; return [r2(cx), r2(cz), r2(Math.max(...pts.map(q => Math.hypot(q[0] - cx, q[1] - cz))))]; }), buildings: bfix, borig: bfix.map(([bi]) => [bi, W.buildings[bi].p[0]]), roads: corr, asph: quads[1], walk: quads[2], med: quads[3], medG: quads[4], curbs, grid: { cell: GC, w: GW, h: GH, b64: Buffer.from(grid).toString('base64') },
-  blocks: blocks.filter(p => p.some(([x, z]) => inBox(x, z, 10))).map(p => p.map(q => [r2(q[0]), r2(q[1])])), curbPolys, medPolys: medPolys.map(m => m.p),
+const data = { v: 3, cells: CIDADE ? [...CELLS] : undefined, etapa: ETAPA, nome: ETAPAS[ETAPA - 1].nome, areas: AREAS, fonte: 'GEO Igrejinha — Quadras (camada 7577); eixos OSM centrados entre as quadras', box: BOX, fade: FADE,
+  grandes: bstat.lista || [], testRoads: [...spec.keys()].filter(r => URBAN.has(r.k) && !r.k.endsWith('_link') && !ring.has(r)).map(r => roads.indexOf(r)), pedAreas: pedBands, trans, rings: loops.map(l => l.map(q => roads.indexOf(q))), ringGeo: loops.map(l => { const pts = l.flatMap(q => P(q)), cx = pts.reduce((a, q) => a + q[0], 0) / pts.length, cz = pts.reduce((a, q) => a + q[1], 0) / pts.length; return [r2(cx), r2(cz), r2(Math.max(...pts.map(q => Math.hypot(q[0] - cx, q[1] - cz))))]; }), buildings: bfix, borig: bfix.map(([bi]) => [bi, W.buildings[bi].p[0]]), roads: corr, asph: asphPieces.map(enc), asphS: asphStrips.map(enc), walk: walkPieces.filter(p => inBox(p[0][0], p[0][1], 2)).map(enc), walkS: walkStrips.filter(p => inBox(p[0][0], p[0][1], 2)).map(enc), med: medPieces.filter(m => !m.grass).map(m => enc(m.p)), medG: medPieces.filter(m => m.grass).map(m => enc(m.p)), ped: pedPieces.map(enc), curbs: curbs.map(v => Math.round(v * 100)),
   orig: [...newP.keys()].map(r => [roads.indexOf(r), r.p]) };
 fs.writeFileSync('public/data/piloto.data.json', JSON.stringify({ gzip_base64: zlib.gzipSync(JSON.stringify(data), { level: 9 }).toString('base64') }));
-const nq = k => quads[k].length / 8;
 console.log('quadras', blocks.length, '| meio-fio de quadra', curbPolys.length, '| canteiros', medPolys.length, '| vias corrigidas', newP.size, '(+', corr.length - newP.size, 'ligadas) | nós', stats.nos);
 console.log('amostras', stats.amostras, 'válidas', stats.validas, 'descartadas', stats.rejeitadas);
-console.log('trapézios: asfalto', nq(1), 'calçada', nq(2), 'canteiro', nq(3), '+ gramado', nq(4), '| rótulas', loops.length, '| meio-fio', curbs.length / 5, '| arquivo', Math.round(fs.statSync('public/data/piloto.data.json').size / 1024), 'KB');
+console.log('peças: asfalto', asphPieces.length, '+ tiras', asphStrips.length, 'calçada', walkPieces.length, '+ tiras', walkStrips.length, 'canteiro', medPieces.length, 'calçadão', pedPieces.length, '| rótulas', loops.length, '| meio-fio', curbs.length / 5, '| arquivo', Math.round(fs.statSync('public/data/piloto.data.json').size / 1024), 'KB');
 // deslocamento aplicado (para o relatório)
 const dl = []; for (const [r, p] of newP) { const q = r.p; for (let j = 0; j < q.length; j++) { const m = moved.get(key(q[j])); if (m && inBox(q[j][0], q[j][1])) dl.push(Math.hypot(m[0] - q[j][0], m[1] - q[j][1])); } }
 dl.sort((a, b) => a - b); console.log('deslocamento dos vértices na caixa: mediana', dl[dl.length >> 1]?.toFixed(2), 'm, P90', dl[Math.floor(dl.length * 0.9)]?.toFixed(2), 'm, máx', dl.at(-1)?.toFixed(2), 'm');
@@ -504,6 +519,6 @@ dl.sort((a, b) => a - b); console.log('deslocamento dos vértices na caixa: medi
   console.log('  pista sob a calçada:     depois', pct(D.pistaNaCalcada, D.n));
   console.log('  eixo fora do centro:     antes', mq(A.eixo), '| depois', mq(D.eixo));
   const out = JSON.parse(zlib.gunzipSync(Buffer.from(JSON.parse(fs.readFileSync('public/data/piloto.data.json')).gzip_base64, 'base64')));
-  fs.writeFileSync('docs/piloto-validacao.json', JSON.stringify({ pistaNoLote: [pct(A.pistaNoLote, A.n), pct(D.pistaNoLote, D.n)], calcadaNoLote: [pct(A.calcadaNoLote, A.nc), '0%'], pistaSobCalcada: pct(D.pistaNaCalcada, D.n), eixo: [mq(A.eixo), mq(D.eixo)], trapezios: { asfalto: nq(1), calcada: nq(2), canteiro: nq(3) + nq(4) }, meioFio: curbs.length / 5 }, null, 1));
+  fs.writeFileSync('docs/piloto-validacao.json', JSON.stringify({ pistaNoLote: [pct(A.pistaNoLote, A.n), pct(D.pistaNoLote, D.n)], calcadaNoLote: [pct(A.calcadaNoLote, A.nc), '0%'], pistaSobCalcada: pct(D.pistaNaCalcada, D.n), eixo: [mq(A.eixo), mq(D.eixo)], pecas: { asfalto: asphPieces.length, calcada: walkPieces.length, canteiro: medPieces.length }, meioFio: curbs.length / 5 }, null, 1));
 }
 if (process.env.DBG_EIXO) { const rows = []; for (const [r] of spec) { const p = P(r); let n = 0, on = 0; for (let i = 0; i < p.length - 1; i++) for (let f = 0; f < 1; f += 0.25) { const x = p[i][0] + (p[i + 1][0] - p[i][0]) * f, z = p[i][1] + (p[i + 1][1] - p[i][1]) * f; if (!inBox(x, z, -3)) continue; n++; const c = classify(x, z); if (c === 1) on++; } if (n > 3 && on / n < 0.9) rows.push([Math.round(100 * on / n), n, r.k, r.n || '', r.p[0].map(Math.round).join(',')]); } rows.sort((a, b) => a[0] - b[0]); console.log(rows.slice(0, 15).map(r => r.join(' | ')).join('\n')); }

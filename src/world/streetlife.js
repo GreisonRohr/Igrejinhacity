@@ -49,8 +49,9 @@ export function buildStreetLife(world, terrain, city, Q, extraCars = [], realTre
         // piloto das quadras: meio-fio e borda da calçada medidos no piso gerado (fim do asfalto / fim da calçada)
         const PL = city.piloto && city.piloto.inBox(ax, az) ? city.piloto : null;
         let tCurb = null, tWalk = null;
-        if (PL) { let t = 0; while (t < half + 8 && PL.cls(ax + nx * s * t, az + nz * s * t) === 1) t += 0.25; tCurb = t >= 2.5 ? t : null;
-          if (tCurb !== null) { let u = tCurb; while (u < tCurb + 8 && PL.cls(ax + nx * s * u, az + nz * s * u) === 2) u += 0.25; tWalk = u - tCurb >= 1.8 ? u : null; } }
+        // (só onde vai haver carro ou árvore neste ponto: a busca no piso é a parte cara)
+        if (PL && ((PARK_ON.has(r.k) && width >= 7 && acc >= nextCar[si]) || (!realTrees && STREET_TREES.has(r.k) && acc >= nextTree[si]))) { let t = 0; while (t < half + 8 && PL.cls(ax + nx * s * t, az + nz * s * t) === 1) t += 0.5; tCurb = t >= 2.5 ? t - 0.25 : null;
+          if (tCurb !== null) { let u = tCurb; while (u < tCurb + 8 && PL.cls(ax + nx * s * u, az + nz * s * u) === 2) u += 0.5; tWalk = u - tCurb >= 1.8 ? u - 0.25 : null; } }
         // árvore na borda externa da calçada
         if (!realTrees && STREET_TREES.has(r.k) && acc >= nextTree[si] && sw[si] >= 1.8) {
           nextTree[si] = acc + 11 + rnd() * 12;

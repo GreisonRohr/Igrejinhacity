@@ -77,7 +77,8 @@ function toast(title, txt = '', sec = 4) {
 /* ---------- carregamento ---------- */
 const BASE = import.meta.env.BASE_URL;
 // piloto de reconstrução urbana pelas quadras da Prefeitura (?piloto, ou build experimental com VITE_PILOTO=1)
-const PILOTO = params.has('piloto') || import.meta.env.VITE_PILOTO === '1';
+// sistema de quadras (malha urbana pelas quadras da Prefeitura) é o padrão; ?estavel volta ao Centro 7 (rollback)
+const PILOTO = !params.has('estavel');
 const [terrain, world, navData, geoX] = await Promise.all([Terrain.load(BASE), fetchPackedJSON(BASE + 'data/world.data.json'), fetchPackedJSON(BASE + (PILOTO ? 'data/nav-piloto.data.json' : 'data/nav.data.json')),
   fetchPackedJSON(BASE + 'data/geoextra.data.json').catch(() => null)]);
 // pontos do mapa interativo do site de turismo (scripts/fetch-turismo.mjs)
@@ -107,7 +108,7 @@ const stage = async (label, from, to, fn) => {
   return r;
 };
 let piloto = null;
-if (PILOTO) { piloto = new Piloto(await fetchPackedJSON(BASE + 'data/piloto.data.json')); if (!piloto.applyRoads(world)) piloto = null; }
+if (PILOTO) { piloto = new Piloto(await fetchPackedJSON(BASE + 'data/piloto.data.json')); if (!piloto.applyRoads(world)) piloto = null; else await piloto.prepare(yieldUI); }
 const LM = placeLandmarks(world, terrain);
 const city = new City(world, terrain, Q, LM.exclusions);
 city.piloto = piloto;
@@ -615,7 +616,7 @@ $('bMenu').addEventListener('click', () => { if (running) openMenu(); });
 $('mContinue').addEventListener('click', closeMenu);
 $('mChar').addEventListener('click', openCharModal);
 $('selDone').addEventListener('click', closeCharModal);
-$('versao').textContent = 'Versão de teste: ' + (piloto ? 'EXPERIMENTAL · Piloto de reconstrução pelas quadras da Prefeitura (sobre o Centro 7)' : VERSAO);
+$('versao').textContent = 'Versão de teste: ' + (piloto ? 'Cidade pelas quadras da Prefeitura' : VERSAO + ' (estável)');
 $('play').disabled = false; $('play').textContent = 'Jogar';
 window.__readyAt = performance.now();   // fim do carregamento (testes medem travamentos até aqui)
 $('play').addEventListener('click', () => {

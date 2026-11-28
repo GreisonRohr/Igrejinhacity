@@ -359,7 +359,7 @@ export class City {
     await tick(0.1);
     this.buildRoads();
     await tick(0.25);
-    this.buildPiloto();   // separado das ruas: não trava a carga numa tarefa só
+    await this.buildPiloto(() => tick(0.27));   // separado das ruas, em lotes: não trava a carga
     await tick(0.3);
     await this.buildBuildings(f => tick(0.3 + f * 0.6));
     this.buildFronts();
@@ -419,7 +419,7 @@ export class City {
   }
 
   /** Piloto das quadras: piso pronto (asfalto, calçada, canteiro, meio-fio) — etapa própria da carga (piloto.js). */
-  buildPiloto() {
+  async buildPiloto(yieldFn) {
     const PL = this.piloto, t = this.t; if (!PL) return;
     {
       // calçamento: o da via mais próxima (paralelepípedo/bloco continua como era)
@@ -428,7 +428,7 @@ export class City {
       // grade de 25 m com os trechos (antes: todos os trechos para cada trapézio → travava a carga nas etapas maiores)
       const CG = 25, cgrid = new Map(); for (const sg of all) { const [a, b] = sg; for (let i = Math.floor((Math.min(a[0], b[0]) - 15) / CG); i <= Math.floor((Math.max(a[0], b[0]) + 15) / CG); i++) for (let j = Math.floor((Math.min(a[1], b[1]) - 15) / CG); j <= Math.floor((Math.max(a[1], b[1]) + 15) / CG); j++) { const k = i + ',' + j; (cgrid.get(k) || cgrid.set(k, []).get(k)).push(sg); } }
       const cobbleAt = (x, z) => { if (!cob.length) return false; let best = Infinity, c = false; for (const [a, b, isC] of cgrid.get(Math.floor(x / CG) + ',' + Math.floor(z / CG)) || []) { const d = segDist(x, z, a[0], a[1], b[0], b[1]); if (d < best) { best = d; c = isC; } } return c; };
-      PL.draw({ chunk: (x, z) => this.chunk(x, z), heightAt: (x, z) => t.heightAt(x, z), inCentro: (x, z) => inCentro(x, z), C, cobbleAt });
+      await PL.draw({ chunk: (x, z) => this.chunk(x, z), heightAt: (x, z) => t.heightAt(x, z), inCentro: (x, z) => inCentro(x, z), C, cobbleAt }, yieldFn);
     }
   }
 
