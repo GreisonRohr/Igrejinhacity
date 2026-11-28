@@ -1,7 +1,7 @@
 {
  "pistaNoLote": [
   "7.8%",
-  "7.2%"
+  "7.1%"
  ],
  "calcadaNoLote": [
   "29.6%",
@@ -10,12 +10,12 @@
  "pistaSobCalcada": "2.4%",
  "eixo": [
   "mediana 1.53 m, P90 3.82 m",
-  "mediana 0.05 m, P90 0.41 m"
+  "mediana 0.05 m, P90 0.42 m"
  ],
  "pecas": {
-  "asfalto": 1343,
-  "calcada": 6268,
-  "canteiro": 114
+  "asfalto": 1519,
+  "calcada": 6274,
+  "canteiro": 115
  },
- "meioFio": 26236
+ "meioFio": 26398
 }

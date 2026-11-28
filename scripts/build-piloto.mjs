@@ -188,7 +188,7 @@ for (const [k, list] of occ) {
       a11 += w * q.nx * q.nx; a12 += w * q.nx * q.nz; a22 += w * q.nz * q.nz; b1 += w * q.nx * F.d[best.k2]; b2 += w * q.nz * F.d[best.k2]; n++;
     }
   }
-  if (!n) continue;
+  if (!n) { nodeD.set(k, [0, 0]); continue; }   // sem medida perto: fica onde está (as vias que se encontram aqui continuam ligadas)
   const lam = 0.05 * (a11 + a22) + 1e-6; a11 += lam; a22 += lam;
   const det = a11 * a22 - a12 * a12, f = fadeAt(x, z);
   let Dx = (a22 * b1 - a12 * b2) / det, Dz = (a11 * b2 - a12 * b1) / det; const m = Math.hypot(Dx, Dz); if (m > 7) { Dx *= 7 / m; Dz *= 7 / m; }

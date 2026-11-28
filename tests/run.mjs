@@ -402,7 +402,7 @@ await suite('piloto', async () => {
   // ladeira e rótula subindo e descendo meio-fio sem travar nem cair (inclui as calçadas geradas pela quadra)
   const p = await page('autostart&piloto');
   const r = await p.evaluate(() => {
-    const g = __game, pl = g.player, PL = g.city.piloto; if (!PL) return { erro: 'piloto desligado' };
+    const g = __game, pl = g.player, PL = g.city.piloto; if (!PL) return { pulado: true };
     pl.update = pl.constructor.prototype.update.bind(pl);
     pl.blocked = (x, z, r) => g.spatial.blocked(x, z, r);   // só a colisão fixa (prédios, postes, muros): pedestres e carros andam
     const near = (want, x, z) => { for (let d = 0; d < 14; d += 0.5) for (let a = 0; a < 24; a++) { const X = x + Math.cos(a / 24 * 6.283) * d, Z = z + Math.sin(a / 24 * 6.283) * d; if (want.includes(PL.cls(X, Z)) && !pl.blocked(X, Z, 0.6)) return [X, Z]; } return null; };
@@ -442,7 +442,7 @@ await suite('piloto', async () => {
     return { eixoNoAsfalto: +(100 * on / n).toFixed(1), rotas: out };
   });
   assert(!p.errors.length, 'erros: ' + p.errors[0]);
-  assert(!r.erro, r.erro);
+  if (r.pulado) { await p.close(); return 'modo estável (?estavel): piloto desligado, nada a medir'; }
   assert(r.eixoNoAsfalto > 95, 'eixo fora do asfalto: ' + r.eixoNoAsfalto + '%');
   for (const [k, v] of Object.entries(r.rotas)) assert(v.chegou && v.degrau < 0.4 && !v.abaixo, k + ': ' + JSON.stringify(v));
   await p.close();
