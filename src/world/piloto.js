@@ -4,7 +4,7 @@
 // 10 m), sem mapa de bits — escala para a cidade inteira.
 import * as THREE from 'three';
 
-const HC = 10;   // célula da grade de consulta (m)
+const HC = 20;   // célula da grade de consulta (m)
 // coordenadas: centímetros, 1º ponto absoluto e os demais em diferença → metros absolutos
 const dec = p => { const o = new Array(p.length); let x = 0, z = 0; for (let i = 0; i < p.length; i += 2) { x += p[i]; z += p[i + 1]; o[i] = x / 100; o[i + 1] = z / 100; } return o; };
 // tira [d0, e0, d1, e1, ...] → quadriláteros (d_i, d_i+1, e_i+1, e_i)
@@ -28,18 +28,26 @@ export class Piloto {
     data.walkQ = (data.walkS || []).flatMap(p => stripQuads(dec(p))); data.asphQ = (data.asphS || []).flatMap(p => stripQuads(dec(p)));
     data.curbs = (data.curbs || []).map((v, i) => i % 5 === 4 ? v : v / 100);
     const groups = [['medG', 4, 4], ['med', 3, 4], ['walk', 2, 3], ['walkQ', 2, 3], ['ped', 2, 3], ['asph', 1, 1], ['asphQ', 1, 1]];
-    let tot = 0; for (const [k] of groups) for (const p of data[k] || []) tot += p.length;
-    const xy = this.xy = new Float32Array(tot), off = [], len = [], code = [], pri = []; let o = 0;
-    this.grid = new Map();
-    let n = 0;
+    // memória compacta (celular): coordenadas num Float32Array, metadados em arrays tipados e a grade em formato CSR
+    // (uma lista única de ids, com início/quantidade por célula)
+    let tot = 0, np = 0; for (const [k] of groups) for (const p of data[k] || []) { tot += p.length; np++; }
+    const xy = this.xy = new Float32Array(tot), off = this.off = new Uint32Array(np), len = this.len = new Uint16Array(np), code = this.code = new Uint8Array(np), pri = this.pri = new Uint8Array(np);
+    const bb = new Float32Array(np * 4); let o = 0, id = 0, n = 0;
+    const cellCount = new Map();
     for (const [k, c, pr] of groups) for (const p of data[k] || []) {
       if (++n % 15000 === 0) await yieldFn();
-      const id = off.length; off.push(o); len.push(p.length / 2); code.push(c); pri.push(pr);
+      off[id] = o; len[id] = Math.min(65535, p.length / 2); code[id] = c; pri[id] = pr;
       let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
-      for (let i = 0; i < p.length; i += 2) { const x = p[i], z = p[i + 1]; xy[o++] = x; xy[o++] = z; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
-      for (let a = Math.floor(x0 / HC); a <= Math.floor(x1 / HC); a++) for (let b = Math.floor(z0 / HC); b <= Math.floor(z1 / HC); b++) { const key = a * 100003 + b; let L = this.grid.get(key); if (!L) this.grid.set(key, L = []); L.push(id); }
+      for (let i = 0; i < p.length; i += 2) { const x = p[i], z = p[i + 1]; xy[o++] = x; xy[o++] = z; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+      bb[id * 4] = x0; bb[id * 4 + 1] = z0; bb[id * 4 + 2] = x1; bb[id * 4 + 3] = z1;
+      for (let a = Math.floor(x0 / HC); a <= Math.floor(x1 / HC); a++) for (let b = Math.floor(z0 / HC); b <= Math.floor(z1 / HC); b++) { const key = a * 100003 + b; cellCount.set(key, (cellCount.get(key) || 0) + 1); }
+      id++;
     }
-    this.off = off; this.len = len; this.code = code; this.pri = pri;
+    let total = 0; this.grid = new Map(); for (const [key, c] of cellCount) { this.grid.set(key, total * 65536 + c); total += c; }   // início << 16 | quantidade
+    const ids = this.ids = new Uint32Array(total), fill = new Map();
+    for (let i = 0; i < np; i++) { const x0 = bb[i * 4], z0 = bb[i * 4 + 1], x1 = bb[i * 4 + 2], z1 = bb[i * 4 + 3];
+      for (let a = Math.floor(x0 / HC); a <= Math.floor(x1 / HC); a++) for (let b = Math.floor(z0 / HC); b <= Math.floor(z1 / HC); b++) { const key = a * 100003 + b, v = this.grid.get(key), st = Math.floor(v / 65536), f = fill.get(key) || 0; ids[st + f] = i; fill.set(key, f + 1); } }
+    this.npieces = np;
   }
   inBox(x, z, m = 0) {
     if (this.cells && m < 0) return [[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]].every(([a, b]) => this.inBox(x + a, z + b));
@@ -52,9 +60,10 @@ export class Piloto {
   /** 0 lote/terreno, 1 asfalto, 2 calçada/calçadão, 3 canteiro de concreto, 4 canteiro gramado; -1 fora da região */
   cls(x, z) {
     if (!this.inBox(x, z)) return -1;
-    const L = this.grid.get(Math.floor(x / HC) * 100003 + Math.floor(z / HC)); if (!L) return 0;
+    const v = this.grid.get(Math.floor(x / HC) * 100003 + Math.floor(z / HC)); if (v === undefined) return 0;
+    const st = Math.floor(v / 65536), cnt = v % 65536;
     let best = -1, c = 0;
-    for (const id of L) { if (this.pri[id] <= best) continue; if (inPolyF(x, z, this.xy, this.off[id], this.len[id])) { best = this.pri[id]; c = this.code[id]; } }
+    for (let q = st; q < st + cnt; q++) { const id = this.ids[q]; if (this.pri[id] <= best) continue; if (inPolyF(x, z, this.xy, this.off[id], this.len[id])) { best = this.pri[id]; c = this.code[id]; } }
     return c;
   }
   /** piso por onde se anda (como City.surfOffset); null fora da caixa */
@@ -67,6 +76,7 @@ export class Piloto {
     // prédios do cadastro que passavam da linha da quadra (até 4 m) voltam para dentro do lote
     for (const [bi, p0] of this.d.borig || []) { const b = world.buildings[bi]; if (!b || b.p[0][0] !== p0[0] || b.p[0][1] !== p0[1]) return true; }
     for (const [bi, p] of this.d.buildings || []) { const b = world.buildings[bi]; b.p = p; delete b.rect; }
+    this.d.buildings = this.d.borig = null;
     return true;
   }
   /** Faixa de pedestre: no piloto, não repete outra a menos de 5 m (rótulas e cruzamentos com muitos braços). */

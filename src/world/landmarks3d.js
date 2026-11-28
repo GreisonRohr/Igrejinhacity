@@ -130,7 +130,7 @@ export function placeLandmarks(world, terrain) {
 }
 
 /* ======================================================================= */
-export function buildLandmarks(P, world, terrain, scene, city = null) {
+export async function buildLandmarks(P, world, terrain, scene, city = null) {
   const root = new THREE.Group(); scene.add(root);
   const colliders = [];          // {p: polígono} para colisão
   const updaters = [];
@@ -413,6 +413,7 @@ export function buildLandmarks(P, world, terrain, scene, city = null) {
     return { x: best.a[0] + ux * best.L * 0.3 - uz * 1.2, z: best.a[1] + uz * best.L * 0.3 + ux * 1.2, y: y0, face: Math.atan2(-uz, ux) };
   }
 
+  await new Promise(r => setTimeout(r, 0));   // cede a thread: a Oktoberfest é a parte mais pesada da etapa
   buildOktober(P.oktober, world, terrain, root, colliders, updaters);
   if (city) colliders.push(...buildAvenida(world, terrain, city, root).colliders);
   buildEntorno(terrain, root, colliders, city);

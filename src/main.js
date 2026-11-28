@@ -587,20 +587,22 @@ await stage('Preparando a placa de vídeo…', 0.88, 1, async tick => {
   const t = { minX: Math.min(terrain.minX, bb.min.x) - 50, maxX: Math.max(terrain.maxX, bb.max.x) + 50, minZ: Math.min(terrain.minZ, bb.min.z) - 50, maxZ: Math.max(terrain.maxZ, bb.max.z) + 50 };
   const ortho = new THREE.OrthographicCamera(t.minX, t.maxX, -t.minZ, -t.maxZ, -5000, 5000);
   ortho.position.set(0, 2000, 0); ortho.up.set(0, 0, -1); ortho.lookAt(0, 0, 0); ortho.updateMatrixWorld();
+  // shaders primeiro (assíncrono): o 1º lote de envio não paga a compilação de uma vez
+  for (const [o] of all) o.visible = true; scene.traverse(o => { if (o.isSprite) o.visible = true; });
+  await renderer.compileAsync(scene, camera); await tick(0.05);
+  for (const [o] of all) o.visible = false;
   const rt = new THREE.WebGLRenderTarget(8, 8), sh = renderer.shadowMap.enabled, gl = renderer.getContext();
   renderer.shadowMap.enabled = false; renderer.setRenderTarget(rt);
-  const B = 60;
-  for (let i = 0; i < all.length; i += B) {
-    for (let j = i; j < Math.min(all.length, i + B); j++) all[j][0].visible = true;
+  // lotes pelo tamanho (até ~250 mil vértices ou 60 objetos): a malha da cidade inteira não vira um travamento só
+  const verts = o => (o.geometry?.attributes?.position?.count || 0) * (o.isInstancedMesh ? Math.min(o.count || 1, 8) : 1);
+  for (let i = 0; i < all.length;) {
+    let j = i, v = 0; while (j < all.length && j - i < 60 && (j === i || v + verts(all[j][0]) < 250000)) { v += verts(all[j][0]); j++; }
+    for (let k = i; k < j; k++) all[k][0].visible = true;
     renderer.render(scene, ortho); gl.finish();
-    for (let j = i; j < Math.min(all.length, i + B); j++) all[j][0].visible = false;
-    await tick(i / all.length);
+    for (let k = i; k < j; k++) all[k][0].visible = false;
+    i = j; await tick(i / all.length);
   }
   renderer.setRenderTarget(null); renderer.shadowMap.enabled = sh; rt.dispose();
-  // pré-compila os shaders de tudo (com sombra, névoa e luzes da cena) sem travar: compileAsync
-  for (const [o] of all) o.visible = true;
-  scene.traverse(o => { if (o.isSprite) o.visible = true; });
-  await renderer.compileAsync(scene, camera);
   for (const [o, v] of all) o.visible = v;
 });
 $('loading').hidden = true;
