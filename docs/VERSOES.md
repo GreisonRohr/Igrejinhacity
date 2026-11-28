@@ -114,3 +114,9 @@ indicado e no tag local `etapa-N-*`).
 - Etapa 3 (centro norte): https://claude.ai/artifact/UYGVFacDMaXZf3FkYVNRFL
 - Etapa 4 (centro inteiro): https://claude.ai/artifact/4KiPGeX2W93wtJexKqtQUf
 - O link principal continua no Centro 7. Detalhes e rollback: `docs/piloto-quadras.md`.
+
+## Principal — Cidade pelas quadras + Lote visual 1 (28/11/2026)
+- Link principal: https://claude.ai/artifact/CNZdd4ZmBTbs9efaZmNJzF (versão 1795889852-1039)
+- Malha urbana da cidade inteira gerada pelas quadras da Prefeitura (666 células, 861 quadras); `?estavel` volta ao Centro 7.
+- Lote visual 1: reboco real nas paredes (Poly Haven CC0), folhagem com folhas fotografadas (ambientCG CC0),
+  Hyundai HB20 (CC BY), névoa azulada ao longe.

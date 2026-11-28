@@ -3,6 +3,13 @@
 Formato por data; o mais recente em cima. Detalhes técnicos nos commits do branch `ccr-4e60f86c-o43ab6`.
 
 
+## 2026-11-28 — Cidade inteira pelas quadras (padrão) + Lote visual 1
+- Sistema de quadras promovido a padrão e aplicado à cidade toda; formato v3 por peças (2,4 MB de dados, contra 30 MB
+  estimados no formato anterior), consulta de piso por peças, carga em lotes; `?estavel` = Centro 7 (rollback).
+- Todo vértice compartilhado com deslocamento único: a malha de navegação continua idêntica (2530 nós).
+- Paredes com reboco real em toda a cidade; folhagem com folhas fotografadas; Hyundai HB20; névoa azulada ao longe.
+- 14/14 suítes nos dois modos; 727 chamadas, 2261k triângulos, 132 MB.
+
 ## 2026-11-25 — Experimental: centro inteiro pelas quadras (4 etapas)
 - Correções do piloto: rótula sem pintura e com uma faixa por acesso; transição na borda com as medidas do piloto;
   canteiro suavizado; pista dupla detectada pela geometria; Rua Coberta como calçadão pela camada da Prefeitura;
