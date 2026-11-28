@@ -166,7 +166,8 @@ export class City {
     this.chunks = new Map();
     this.colGrid = new Map();
     const tex = windowTextures();
-    this.wallMat = litMaterial({ vertexColors: true, map: tex.map, emissive: 0xffffff, emissiveMap: tex.emissive, emissiveIntensity: 0 }, WIN_STYLES, CENTRO);
+    const reboco = new THREE.TextureLoader().load(TEX_DIR + 'reboco.webp'); reboco.wrapS = reboco.wrapT = THREE.RepeatWrapping; reboco.colorSpace = THREE.NoColorSpace; reboco.anisotropy = 4;
+    this.wallMat = litMaterial({ vertexColors: true, map: tex.map, emissive: 0xffffff, emissiveMap: tex.emissive, emissiveIntensity: 0 }, WIN_STYLES, CENTRO, reboco);
     const st = shopTextures();
     this.shopMat = litMaterial({ vertexColors: true, map: st.map, emissive: 0xffffff, emissiveMap: st.emissive, emissiveIntensity: 0 });
     this.aoMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.42, alphaMap: aoTexture(), depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });

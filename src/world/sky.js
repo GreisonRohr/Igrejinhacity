@@ -12,8 +12,8 @@ const KEYS = [
   [-0.12, { fog: 0x141c35, hemiS: 0x2a3a6a, hemiG: 0x10141a, sun: 0x8ea6ff, sunI: 0.3, hemiI: 0.4 }],
   [0.0, { fog: 0xd88a5c, hemiS: 0x8a7aa0, hemiG: 0x3a3028, sun: 0xff8a4a, sunI: 0.9, hemiI: 0.65 }],
   [0.12, { fog: 0xe8c6a2, hemiS: 0xb9c8e0, hemiG: 0x5b5a3c, sun: 0xffc98a, sunI: 2.0, hemiI: 0.95 }],
-  [0.35, { fog: 0xbdd4e6, hemiS: 0xc9defa, hemiG: 0x7d8a5c, sun: 0xfff1dc, sunI: 2.55, hemiI: 1.4 }],
-  [1.0, { fog: 0xb4cde3, hemiS: 0xcfe2ff, hemiG: 0x808c5e, sun: 0xfff6ea, sunI: 2.8, hemiI: 1.45 }],
+  [0.35, { fog: 0xb3cde6, hemiS: 0xc9defa, hemiG: 0x7d8a5c, sun: 0xfff1dc, sunI: 2.55, hemiI: 1.4 }],
+  [1.0, { fog: 0xa9c6e3, hemiS: 0xcfe2ff, hemiG: 0x808c5e, sun: 0xfff6ea, sunI: 2.8, hemiI: 1.45 }],
 ];
 const C1 = new THREE.Color(), C2 = new THREE.Color();
 function sample(el, key, out) {
@@ -50,7 +50,7 @@ export class Sky {
     scene.background = new THREE.Color(0x070b18);
 
     // névoa exponencial: o relevo some suave na distância (perspectiva aérea)
-    this.fogDensity = 2.2 / fogFar;
+    this.fogDensity = 3.0 / fogFar;   // névoa azulada ao longe (profundidade, como no Bah City)
     scene.fog = new THREE.FogExp2(0xbdd4e6, this.fogDensity);
 
     // estrelas

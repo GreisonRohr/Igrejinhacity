@@ -62,8 +62,9 @@ function normal(a, b, c) {
 }
 
 /** Material Lambert com emissivo multiplicado por um atributo por vértice ("lit": janela acesa ou não). */
-export function litMaterial(opts, styles = 1, region = null) {
+export function litMaterial(opts, styles = 1, region = null, detail = null) {
   // atributo "lit": parte inteira/2 = estilo de janela (coluna do atlas, quando styles > 1); resto = janela acesa à noite
+  // detail: textura de reboco (luminância, média 0,5) aplicada em coordenadas do mundo em TODA a cidade
   const m = new THREE.MeshLambertMaterial(opts);
   m.onBeforeCompile = sh => {
     sh.vertexShader = sh.vertexShader
@@ -72,13 +73,22 @@ export function litMaterial(opts, styles = 1, region = null) {
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying float vLit;\nvarying float vStyle;')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vLit;');
+    if (region || detail) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    if (detail) {
+      // reboco real (foto CC0): some com a distância (sem cintilar) e não mexe nas janelas (só onde o atlas é parede)
+      sh.uniforms.uDetail = { value: detail };
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uDetail;' + (region ? '' : '\nvarying vec3 vWP;'))
+        .replace('#include <color_fragment>', `#include <color_fragment>
+{ float dd = texture2D(uDetail, vec2(vWP.x + vWP.z, vWP.y) * 0.5).r * 2.0;
+  float fade = 1.0 - smoothstep(60.0, 160.0, length(vWP - cameraPosition));
+  diffuseColor.rgb *= mix(1.0, dd, 0.85 * fade); }`);
+    }
     if (region) {
       // região de detalhe (centro): reboco com grão e manchas, base da parede mais suja (respingo da chuva)
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;')
-        .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
       const R = region, f = v => v.toFixed(1);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vWP;
+${detail ? '' : 'varying vec3 vWP;'}
 float hR(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float nR(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hR(i), hR(i + vec2(1, 0)), f.x), mix(hR(i + vec2(0, 1)), hR(i + vec2(1, 1)), f.x), f.y); }`)
         .replace('#include <color_fragment>', `#include <color_fragment>
@@ -99,6 +109,6 @@ if (vWP.x > ${f(R.x0)} && vWP.x < ${f(R.x1)} && vWP.z > ${f(R.z0)} && vWP.z < ${
         .replace('#include <emissivemap_fragment>', `#ifdef USE_EMISSIVEMAP\n totalEmissiveRadiance *= ${S('emissiveMap', 'vEmissiveMapUv')}.rgb;\n#endif`);
     }
   };
-  if (styles > 1 || region) m.customProgramCacheKey = () => 'lit-styles-' + styles + (region ? '-r' : '');
+  if (styles > 1 || region || detail) m.customProgramCacheKey = () => 'lit-styles-' + styles + (region ? '-r' : '') + (detail ? '-d' : '');
   return m;
 }

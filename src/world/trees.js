@@ -9,46 +9,9 @@ const PI = Math.PI;
 export const wind = { time: { value: 0 } };
 
 /* ------------------------------ texturas ------------------------------ */
-function leafTexture() {
-  // ramo de folhas em tons de cinza (a cor vem da instância: verde, ipê rosa, ipê amarelo), fundo transparente
-  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
-  let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 120; i++) {
-    const a = r() * PI * 2, d = Math.sqrt(r()) * 104, x = 128 + Math.cos(a) * d, y = 128 + Math.sin(a) * d;
-    const v = 150 + r() * 105 | 0, len = 12 + r() * 10, ang = a + (r() - 0.5) * 1.2;
-    g.save(); g.translate(x, y); g.rotate(ang);
-    g.fillStyle = `rgb(${v},${v},${v})`; g.beginPath(); g.ellipse(0, 0, len, len * 0.42, 0, 0, PI * 2); g.fill();
-    g.strokeStyle = `rgba(0,0,0,0.25)`; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-len, 0); g.lineTo(len, 0); g.stroke();
-    g.restore();
-  }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  return t;
-}
-/** Piloto: ramo com muitas folhas pequenas e pecíolos, tons por folha (claro nas bordas, mais escuro dentro), recorte
- *  irregular — de perto lê como folhagem, não como placa. Tons de cinza claros (a cor vem da instância). */
-function leafTextureP() {
-  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
-  let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const twig = (x0, y0, a, L, depth) => {
-    const x1 = x0 + Math.cos(a) * L, y1 = y0 + Math.sin(a) * L;
-    g.strokeStyle = 'rgb(95,85,70)'; g.lineWidth = Math.max(1, depth * 1.4); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
-    const n = 5 + Math.floor(r() * 4);
-    for (let i = 0; i < n; i++) {
-      const t = 0.25 + i / n * 0.8, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t;
-      for (const side of [-1, 1]) {
-        const la = a + side * (0.7 + r() * 0.5), len = 13 + r() * 10, v = 165 + r() * 80 | 0, w = len * (0.36 + r() * 0.1);
-        g.save(); g.translate(x + Math.cos(la) * len * 0.55, y + Math.sin(la) * len * 0.55); g.rotate(la);
-        g.fillStyle = `rgb(${v},${v},${v - 10})`; g.beginPath(); g.moveTo(-len * 0.55, 0); g.quadraticCurveTo(0, -w, len * 0.55, 0); g.quadraticCurveTo(0, w, -len * 0.55, 0); g.fill();
-        g.strokeStyle = 'rgba(60,60,50,0.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-len * 0.5, 0); g.lineTo(len * 0.5, 0); g.stroke();
-        g.restore();
-      }
-    }
-    if (depth > 1) for (let k = 0; k < 2; k++) twig(x0 + (x1 - x0) * (0.4 + k * 0.3), y0 + (y1 - y0) * (0.4 + k * 0.3), a + (k ? 0.6 : -0.6) + (r() - 0.5) * 0.3, L * 0.55, depth - 1);
-  };
-  for (let i = 0; i < 6; i++) { const a = -PI / 2 + (i - 2.5) * 0.42 + (r() - 0.5) * 0.2; twig(256, 470, a, 170 + r() * 60, 3); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  return t;
-}
+// folhas fotografadas (ambientCG LeafSet009, CC0) montadas em ramos por scripts/build-leaves.py; tons claros, a cor vem da árvore
+const PLANTS = (import.meta.env?.BASE_URL || '/') + 'textures/plants/';
+function photoLeaves(name) { const t = new THREE.TextureLoader().load(PLANTS + name); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 function frondTexture() {
   // folha de palmeira: nervura central e folíolos
   const c = document.createElement('canvas'); c.width = 64; c.height = 256; const g = c.getContext('2d');
@@ -211,8 +174,8 @@ const SPECIES = {
 export class TreeLOD {
   constructor(scene, { cap = { leafy: 160, big: 30, palm: 40 }, radius = 130 } = {}) {
     this.radius = radius; this.trees = []; this.grid = new Map(); this.timer = 0; this.alwaysNear = [];
-    const leafM = windMaterial({ map: leafTexture(), alphaTest: 0.45, side: THREE.DoubleSide }, true);
-    const leafTP = leafTextureP(), leafMP = windMaterial({ map: leafTP, alphaTest: 0.4, side: THREE.DoubleSide }, true, true);
+    const leafM = windMaterial({ map: photoLeaves('folhas.webp'), alphaTest: 0.45, side: THREE.DoubleSide }, true);
+    const leafTP = photoLeaves('folhasP.webp'), leafMP = windMaterial({ map: leafTP, alphaTest: 0.4, side: THREE.DoubleSide }, true, true);
     const depthP = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafTP, alphaTest: 0.4 });   // sombra recortada pelas folhas
     const frondM = windMaterial({ map: frondTexture(), alphaTest: 0.4, side: THREE.DoubleSide }, true);
     const barkM = windMaterial({ map: barkTexture() }, false);
