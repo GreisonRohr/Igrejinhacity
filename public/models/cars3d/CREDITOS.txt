@@ -10,8 +10,11 @@ peugeot_206.glb — "2002 Peugeot 206 GTI" por DisneyCars (supercarmodels)
 hyundai_hb20.glb — "Hyundai HB20" por Nieve5677 (niev)
                   https://sketchfab.com/3d-models/hyundai-hb20-30ae986eac7b4e7d8d4980d41c189735
                   Licença: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+fiat_argo.glb   — "FIAT Argo" por wjmatos
+                  https://sketchfab.com/3d-models/fiat-argo-5fd176af97884d1eabdce909f9a854ed
+                  Licença: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 
-Alterações: transformações aplicadas, chão de estúdio removido, frente em +z, medidas reais (4,44 m / 3,83 m), rodas
+Alterações: transformações aplicadas, peças internas e parafusos removidos (Argo), chão de estúdio removido, frente em +z, medidas reais (4,44 m / 3,83 m), rodas
 separadas com pivô, materiais escuros unidos, pintura neutra (cor por carro no jogo), malha simplificada e nível leve
 ("lod1") para carros estacionados, texturas reduzidas para WebP 512 px.
 Nomes e formas de veículos reais aparecem apenas como representação da frota da cidade; as marcas pertencem aos donos.

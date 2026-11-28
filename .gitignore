@@ -11,3 +11,4 @@ data/raw/geoigrejinha/sistema_viario.geojson
 data/raw/geoigrejinha/censo_faces_logradouro.geojson
 dist-piloto/
 dist-piloto-e*/
+data/canteiros-foto-cand.json

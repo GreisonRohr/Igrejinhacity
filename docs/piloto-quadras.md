@@ -97,7 +97,22 @@ Validação numérica de cada etapa (build): eixo fora do centro P90 0,21–0,34
 ## Problemas restantes
 
 1. Vias urbanas sem calçada no cadastro recebem 2,2 m por padrão: rodovia junto à mata (leste) ganhou calçada onde há grama.
-2. Floreira da Castelo Branco ao sul da João Corrêa e larguras reais menores que as da lei (pista de dado sob a calçada 2,6–3,8%).
+2. Larguras reais menores que as da lei (pista de dado sob a calçada 2,6–3,8%). (A floreira da Castelo Branco foi
+   resolvida pela foto — ver abaixo.)
 3. Prédio #11039 (contorno do Google deslocado): corrigir à mão.
 4. Trevo leste da rodovia: ilhas aproximadas (o OSM tem poucos vértices ali).
 5. Os 3 DWG da Prefeitura continuam sem conversão.
+
+## Canteiros pela foto (28/11/2026)
+
+Onde a seção oficial não deixa canteiro mas há duas pistas (ex.: Castelo Branco entre a João Corrêa e z≈215, R-24
+"canteiro 0"), cada raio de uma pista à outra é medido na **imagem aérea original de 0,2 m/px**: faixa de vegetação
+(verde em excesso 2G−R−B) no meio do vão, que não ocupe mais de 40% dele. Decisão por trecho entre cruzamentos: se
+≥ 30% dos raios acham a faixa no mesmo lugar (±1 m), o trecho inteiro recebe canteiro gramado na posição e largura
+medianas (1–2,5 m) — copas e sombras escondem pedaços, mas a floreira real é contínua. Trechos com menos de 15 m
+são descartados.
+
+Resultado na cidade: 15 trechos (Castelo Branco 145 m; avenidas norte e leste com canteiro arborizado; uma ilha de
+acesso de rótula). Fluxo: o build escreve os raios sem medida em `data/canteiros-foto-cand.json`;
+`python3 scripts/build-canteiros-foto.py <o2016.tif> <o2016.tfw>` mede e grava `data/canteiros-foto.json`
+(versionado, derivado); o build seguinte usa as medidas. A imagem original não vai para o jogo.

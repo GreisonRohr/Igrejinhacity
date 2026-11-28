@@ -299,6 +299,14 @@ for (const p of blocks) {
     const st = []; for (let s = 0; s <= k; s++) st.push(L(a, b, s / k), L(S0, S1, s / k)); walkStrips.push(st); }
 }
 
+/* ---------- ortofoto 0,2 m/px: canteiros que a seção oficial não prevê ----------
+   Quando o vão entre as pistas não comporta canteiro pela lei, o raio de uma pista à outra é medido na imagem aérea
+   original (scripts/build-canteiros-foto.py → data/canteiros-foto.json: faixa de vegetação mais larga em cada raio).
+   Raio sem medida vai para data/canteiros-foto-cand.json (rodar o script e o build de novo). */
+const FOTO = fs.existsSync('data/canteiros-foto.json') ? JSON.parse(fs.readFileSync('data/canteiros-foto.json')) : {}, fotoCand = [];
+const fotoKey = (x, z, dx, dz) => `${Math.round(x * 10)},${Math.round(z * 10)},${Math.round(dx * 100)},${Math.round(dz * 100)}`;
+const stats3 = { fotos: 0, cand: 0 };
+
 /* ---------- 3. canteiros centrais ---------- */
 const medPolys = [];
 // a avenida vem em vários trechos no OSM: "pista oposta" = qualquer trecho de mesmo nome em sentido contrário
@@ -313,11 +321,29 @@ for (const [r, sp] of spec) {
       if (sg.r === r || sg.r.n !== r.n || !sg.sp.dual) continue;
       const a = sg.a, b = sg.b, ex = b[0] - a[0], ez = b[1] - a[1], L = Math.hypot(ex, ez) || 1; if ((ex * q.tx + ez * q.tz) / L > -0.3) continue;   // mesmo sentido = mesma pista
       const den = dx * ez - dz * ex; if (Math.abs(den) < 1e-9) continue; const tt = ((a[0] - q.x) * ez - (a[1] - q.z) * ex) / den, u = ((a[0] - q.x) * dz - (a[1] - q.z) * dx) / den; if (u >= 0 && u <= 1 && tt > 0 && tt < t) { t = tt; th = sg.sp.half; } }
-    const g = t - sp.half - th; if (t > 40 || g < 0.6) return null;
+    let g = t - sp.half - th, ia = sp.half; if (t > 40) return null;
+    if (g < 0.6) {   // a seção da lei não deixa canteiro: vale o que a foto mostra (faixa contínua de vegetação entre as pistas)
+      const key = fotoKey(q.x, q.z, dx, dz);
+      if (!(key in FOTO)) { fotoCand.push({ k: key, x: r2(q.x), z: r2(q.z), dx, dz, t: r2(t) }); stats3.cand++; return null; }
+      if (crossesOther(q.x + dx * t / 2, q.z + dz * t / 2, r)) return null;   // cruzamento: canteiro aberto
+      const b = FOTO[key]; return { cand: true, q, dx, dz, t, meas: b && b[1] - b[0] >= 0.6 ? [(b[0] + b[1]) / 2 - t / 2, b[1] - b[0]] : null };
+    }
     const ix = q.x + dx * sp.half, iz = q.z + dz * sp.half, mx = q.x + dx * (sp.half + g / 2), mz = q.z + dz * (sp.half + g / 2);
     if (crossesOther(mx, mz, r) || crossesOther(ix, iz, r)) return null;   // cruzamento ou retorno: canteiro aberto
     return { i: [ix, iz], m: [mx, mz], g, tx: q.tx, tz: q.tz, dx, dz };
   });
+  // trecho entre cruzamentos sem canteiro pela lei: vale a foto se ≥ 30% dos raios acharem a faixa no mesmo lugar
+  // (copa de árvore e sombra escondem pedaços; a floreira real é contínua no quarteirão) → posição e largura medianas
+  for (let k = 0; k < rows.length;) {
+    if (!rows[k]?.cand) { k++; continue; } let e = k; while (e < rows.length && rows[e]?.cand) e++;
+    const grp = rows.slice(k, e), ms = grp.filter(q => q.meas), c0 = ms.length ? med(ms.map(q => q.meas[0])) : 0, ok = ms.filter(q => Math.abs(q.meas[0] - c0) < 1);
+    const keep = grp.length >= 10 && ok.length >= 0.3 * grp.length;
+    const w = keep ? Math.min(2.5, Math.max(1, med(ok.map(q => q.meas[1])))) : 0, c = keep ? med(ok.map(q => q.meas[0])) : 0;
+    for (let j = k; j < e; j++) { const { q, dx, dz, t } = rows[j]; if (!keep) { rows[j] = null; continue; }
+      const ia = t / 2 + c - w / 2; stats3.fotos++;
+      rows[j] = { i: [q.x + dx * ia, q.z + dz * ia], m: [q.x + dx * (ia + w / 2), q.z + dz * (ia + w / 2)], g: w, tx: q.tx, tz: q.tz, dx, dz, foto: true }; }
+    k = e;
+  }
   // trechos contínuos → polígono (borda da pista + linha do meio), com nariz em quarto de círculo nas pontas
   let run = [];
   const flush = () => {
@@ -328,6 +354,7 @@ for (const [r, sp] of spec) {
       // descarta pontas finas (< 0,8 m) que sobram nos extremos
       while (run.length > 3 && run[0].g < 0.8) run.shift(); while (run.length > 3 && run.at(-1).g < 0.8) run.pop();
     }
+    if (run.length && run[0].foto && run.length < 10) run = [];   // da foto: só faixa contínua (≥ 15 m), não copa solta
     if (run.length >= 3) {
       const cap = (end, dir) => {   // quarto de círculo: do meio do canteiro até a borda da pista
         const R = Math.min(end.g / 2, 2.5), o = [end.m[0] - end.tx * dir * R, end.m[1] - end.tz * dir * R], pts = [];
@@ -337,13 +364,16 @@ for (const [r, sp] of spec) {
       const A = run.map(q => q.i), M = run.map(q => q.m);
       const c0 = cap(run[0], -1), c1 = cap(run.at(-1), 1);
       const gAvg = run.reduce((a, q) => a + q.g, 0) / run.length;   // canteiro largo (> 2,6 m no total): grama com árvores, como na foto
-      medPolys.push({ p: [...M.slice(1, -1), ...c1, ...A.slice(1, -1).reverse(), ...c0.reverse()].map(q => [r2(q[0]), r2(q[1])]), grass: gAvg > 2.6 });
+      medPolys.push({ p: [...M.slice(1, -1), ...c1, ...A.slice(1, -1).reverse(), ...c0.reverse()].map(q => [r2(q[0]), r2(q[1])]), grass: gAvg > 2.6 || !!run[0].foto, foto: !!run[0].foto });
     }
     run = [];
   };
-  for (const q of rows) { if (q) run.push(q); else flush(); } flush();
+  for (const q of rows) { if (q && run.length && !!run.at(-1).foto !== !!q.foto) flush(); if (q) run.push(q); else flush(); } flush();
 }
 
+console.log('canteiro pela foto: amostras', stats3.fotos, '| raios sem medida', stats3.cand, '| trechos', medPolys.filter(m => m.foto).length);
+if (fotoCand.length) fs.writeFileSync('data/canteiros-foto-cand.json', JSON.stringify(fotoCand));
+if (process.env.DBG_FOTO) fs.writeFileSync(process.env.DBG_FOTO, JSON.stringify(medPolys.filter(m => m.foto)));
 // ilha central das rótulas: anel recuado da meia pista para dentro (gramada)
 for (const loop of loops) {
   const pts = []; for (const q of loop) for (const v of P(q).slice(pts.length ? 1 : 0)) pts.push(v);

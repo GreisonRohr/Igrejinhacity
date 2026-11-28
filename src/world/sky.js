@@ -53,6 +53,20 @@ export class Sky {
     this.fogDensity = 3.0 / fogFar;   // névoa azulada ao longe (profundidade, como no Bah City)
     scene.fog = new THREE.FogExp2(0xbdd4e6, this.fogDensity);
 
+    // céu da noite: degradê do zênite (azul profundo) ao horizonte, com o brilho alaranjado das luzes da cidade embaixo
+    // (uma esfera de cores por vértice, uma chamada; o céu físico escurece sozinho mas fica chapado depois do crepúsculo)
+    const ng = new THREE.SphereGeometry(R * 0.97, 24, 16), npos = ng.attributes.position, ncol = new Float32Array(npos.count * 3);
+    const cz = new THREE.Color(0x03081a), ch = new THREE.Color(0x1d2a4e), cg = new THREE.Color(0x4a3a3c), cc = new THREE.Color();
+    for (let i = 0; i < npos.count; i++) {
+      const h = npos.getY(i) / (R * 0.97);   // −1…1
+      if (h >= 0) cc.copy(ch).lerp(cz, Math.pow(h, 0.55)); else cc.copy(ch);
+      cc.lerp(cg, Math.max(0, 1 - Math.abs(h - 0.02) / 0.12) * 0.55);
+      ncol.set([cc.r, cc.g, cc.b], i * 3);
+    }
+    ng.setAttribute('color', new THREE.BufferAttribute(ncol, 3));
+    this.nightMat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false, transparent: true, opacity: 0 });
+    this.nightDome = new THREE.Mesh(ng, this.nightMat); this.nightDome.frustumCulled = false; this.nightDome.renderOrder = -1; scene.add(this.nightDome);
+
     // estrelas
     const N = 1400, pos = new Float32Array(N * 3); let s = 7;
     const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -131,6 +145,9 @@ export class Sky {
     const L = Math.max(0.3, lightDir.y);
     this.sun.position.set(fx + lightDir.x * 300, focus.y + L * 300, fz + lightDir.z * 300);
     this.sun.target.position.set(fx, focus.y, fz);
+
+    this.nightDome.position.copy(camPos);
+    this.nightMat.opacity = smooth(0.35, 0.9, this.night); this.nightDome.visible = this.nightMat.opacity > 0.01;
 
     // estrelas e lua
     this.starMat.opacity = smooth(0.3, 0.9, this.night) * (1 - this.cloudiness * 0.6);
