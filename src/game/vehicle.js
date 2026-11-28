@@ -42,7 +42,10 @@ export function loadRealCars(base) {
       try {
         const sc = (await L.parseAsync(await bytes(dir + n + '.glb'), dir)).scene;
         sc.userData.real = n;
-        sc.traverse(o => { if (o.isMesh) { const m = o.material; if (m.map) m.map.anisotropy = 4; o.castShadow = true; o.receiveShadow = true; } });
+        sc.traverse(o => { if (o.isMesh) { const m = o.material; if (m.map) m.map.anisotropy = 4; o.castShadow = true; o.receiveShadow = true;
+          // vidro com transmissão (KHR_materials_transmission) faz o three.js desenhar a cena opaca inteira duas vezes:
+          // vira vidro transparente comum (mesma cor e opacidade)
+          if (m.transmission > 0) { m.transmission = 0; m.transparent = true; m.depthWrite = false; } } });
         out[n] = sc;
       } catch (e) { console.warn('carro', n, e.message); }
     }));

@@ -38,7 +38,7 @@ const C = {
   asphalt: new THREE.Color(0x55585c), dirt: new THREE.Color(0xa08660), path: new THREE.Color(0xc2ad86),
   side: new THREE.Color(0xd4d0c8), sideC: new THREE.Color(0xa9a6a0), curb: new THREE.Color(0xdcd8cf), line: new THREE.Color(0xf0f0ea), yellow: new THREE.Color(0xf2d24b),
   concrete: new THREE.Color(0xb9b6ae), island: new THREE.Color(0xc4c1b9), plain: new THREE.Color(0xffffff), pool: new THREE.Color(0x7fd6ff),
-  pedra: new THREE.Color(0x8a8378), metal: new THREE.Color(0x9aa0a6), concreteDark: new THREE.Color(0x8f8c85), bloco: new THREE.Color(0xa29d94), median: new THREE.Color(0x6f9e4c),
+  pedra: new THREE.Color(0x8a8378), metal: new THREE.Color(0x9aa0a6), concreteDark: new THREE.Color(0x8f8c85), bloco: new THREE.Color(0xa29d94), median: new THREE.Color(0x5f7a3e),
 };
 
 const URBAN = new Set(['primary', 'secondary', 'tertiary', 'residential', 'living_street', 'primary_link', 'secondary_link', 'tertiary_link']);
@@ -67,8 +67,12 @@ function windowTextures() {
     x = 192; g.fillStyle = '#b9bcbf'; g.fillRect(x + 8, 16, 48, 26); g.fillStyle = '#2d3b46'; g.fillRect(x + 10, 18, 21, 22); g.fillRect(x + 33, 18, 21, 22);
     g.fillStyle = '#56707f'; g.fillRect(x + 10, 18, 21, 6); g.fillRect(x + 33, 18, 21, 6); g.fillStyle = '#a7a9ab'; g.fillRect(x + 7, 42, 50, 2);
   });
-  const emissive = mk(g => { g.fillStyle = '#000'; g.fillRect(0, 0, W, 64); g.fillStyle = '#ffc874';
-    g.fillRect(20, 14, 24, 28); g.fillRect(64 + 24, 15, 16, 26); g.fillRect(128 + 14, 13, 15, 30); g.fillRect(128 + 35, 13, 15, 30); g.fillRect(192 + 10, 18, 44, 22); });
+  const emissive = mk(g => { g.fillStyle = '#000'; g.fillRect(0, 0, W, 64);
+    // janela acesa: luz do teto (gradiente), cortina meio fechada de um lado, caixilho escuro
+    const lit = (x, y, w, h) => { const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, '#ffe2a8'); gr.addColorStop(1, '#b97a3c');
+      g.fillStyle = gr; g.fillRect(x, y, w, h); g.fillStyle = 'rgba(60,30,10,0.55)'; g.fillRect(x, y, Math.round(w * 0.28), h); };
+    lit(20, 14, 24, 28); lit(64 + 24, 15, 16, 26); lit(128 + 14, 13, 15, 30); lit(128 + 35, 13, 15, 30); lit(192 + 10, 18, 44, 22);
+    g.fillStyle = '#000'; g.fillRect(31, 14, 2, 28); g.fillRect(192 + 31, 18, 2, 22); });
   return { map, emissive };
 }
 
@@ -99,7 +103,13 @@ function shopTextures() {
     g.fillStyle = '#3a3f44'; g.fillRect(88, 22, 30, 42); g.fillStyle = '#6b7580'; for (let y = 24; y < 64; y += 4) g.fillRect(89, y, 28, 1);   // porta de enrolar
     g.fillStyle = 'rgba(255,255,255,0.08)'; g.beginPath(); g.moveTo(10, 60); g.lineTo(30, 20); g.lineTo(38, 20); g.lineTo(18, 60); g.fill();
   });
-  const emissive = mk(g => { g.fillStyle = '#000'; g.fillRect(0, 0, 128, 64); g.fillStyle = '#fff2d0'; g.fillRect(4, 3, 120, 13); g.fillStyle = '#ffd9a0'; g.fillRect(6, 20, 74, 40); });
+  const emissive = mk(g => { g.fillStyle = '#000'; g.fillRect(0, 0, 128, 64); g.fillStyle = '#fff2d0'; g.fillRect(4, 3, 120, 13);
+    // vitrine acesa: luz do teto (mais clara em cima), prateleiras e mercadoria em silhueta, montante no meio
+    const gr = g.createLinearGradient(0, 20, 0, 60); gr.addColorStop(0, '#fff0c8'); gr.addColorStop(0.5, '#e8b878'); gr.addColorStop(1, '#8a6038');
+    g.fillStyle = gr; g.fillRect(6, 20, 74, 40);
+    g.fillStyle = 'rgba(40,24,12,0.75)'; for (const y of [33, 45]) g.fillRect(6, y, 74, 2);
+    for (let i = 0; i < 16; i++) { const x = 8 + ((i * 37) % 70), y = i % 2 ? 37 : 49; g.fillRect(x, y - 3 - (i % 3), 3 + (i % 3), 3 + (i % 3)); }
+    g.fillStyle = '#000'; g.fillRect(42, 20, 3, 40); });
   return { map, emissive };
 }
 /** Degradê da sombra de contato (oclusão ambiente "assada" no chão junto às paredes). */
@@ -169,7 +179,7 @@ export class City {
     const reboco = new THREE.TextureLoader().load(TEX_DIR + 'reboco.webp'); reboco.wrapS = reboco.wrapT = THREE.RepeatWrapping; reboco.colorSpace = THREE.NoColorSpace; reboco.anisotropy = 4;
     this.wallMat = litMaterial({ vertexColors: true, map: tex.map, emissive: 0xffffff, emissiveMap: tex.emissive, emissiveIntensity: 0 }, WIN_STYLES, CENTRO, reboco);
     const st = shopTextures();
-    this.shopMat = litMaterial({ vertexColors: true, map: st.map, emissive: 0xffffff, emissiveMap: st.emissive, emissiveIntensity: 0 });
+    this.shopMat = litMaterial({ vertexColors: true, map: st.map, emissive: 0xffffff, emissiveMap: st.emissive, emissiveIntensity: 0 }, 1, null, null, true);
     this.aoMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.42, alphaMap: aoTexture(), depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
     this._fronts = []; this._plants = [];
     this.roofMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: roofTexture() });
@@ -543,6 +553,7 @@ export class City {
             && !(r.k === 'service' && PL.cls((pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2) === 0)) continue;   // piloto: pista/calçada vêm do build (via de serviço dentro do lote continua como era)
           if (pil && dy === 0.03 && PL.nearRing((pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2, 12)) continue;   // sem pintura dentro e em volta da rótula
           const a0 = off(i, o0), a1 = off(i + 1, o0), b1 = off(i + 1, o1), b0 = off(i, o1);
+          if (pil && dy === 0.03 && PL.cls((a0[0] + b1[0]) / 2, (a0[1] + b1[1]) / 2) >= 3) continue;   // nada de faixa pintada sobre o canteiro
           if (posFilt && !posFilt((a0[0] + a1[0] + b0[0] + b1[0]) / 4, (a0[1] + a1[1] + b0[1] + b1[1]) / 4, i, B)) continue;
           B.quad([a0[0], hy(a0, i) + dy, a0[1]], [a1[0], hy(a1, i + 1) + dy, a1[1]], [b1[0], hy(b1, i + 1) + dy, b1[1]], [b0[0], hy(b0, i) + dy, b0[1]],
             [wuv(a0, uvs), wuv(a1, uvs), wuv(b1, uvs), wuv(b0, uvs)], col, 0, up);
@@ -1203,7 +1214,7 @@ export class City {
     }
   }
 
-  setNight(n) { this.wallMat.emissiveIntensity = n * 0.95; this.shopMat.emissiveIntensity = n * 0.8; if (this.signMat) this.signMat.emissiveIntensity = n * 0.7; if (this.lampMat) this.lampMat.emissiveIntensity = n * 1.6; if (this.poolMat) { this.poolMat.opacity = n * 0.55; this.pools.visible = n > 0.05; } }
+  setNight(n) { this.wallMat.emissiveIntensity = n * 1.25; this.shopMat.emissiveIntensity = n * 1.0; if (this.signMat) this.signMat.emissiveIntensity = n * 0.7; if (this.lampMat) this.lampMat.emissiveIntensity = n * 1.6; if (this.poolMat) { this.poolMat.opacity = n * 0.55; this.pools.visible = n > 0.05; } }
 }
 
 /** Marca na máscara as células da grade do terreno dentro do polígono (varredura por linha). */

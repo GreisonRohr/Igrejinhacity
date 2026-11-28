@@ -8,8 +8,8 @@ const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a
 
 // cores-chave por elevação do sol (−1 = meia-noite, 0 = horizonte, 1 = meio-dia)
 const KEYS = [
-  [-1.0, { fog: 0x070b18, hemiS: 0x1a2a55, hemiG: 0x0b0f14, sun: 0x8ea6ff, sunI: 0.35, hemiI: 0.35 }],
-  [-0.12, { fog: 0x141c35, hemiS: 0x2a3a6a, hemiG: 0x10141a, sun: 0x8ea6ff, sunI: 0.3, hemiI: 0.4 }],
+  [-1.0, { fog: 0x0a1022, hemiS: 0x2a3e72, hemiG: 0x10151c, sun: 0x9db2ff, sunI: 0.45, hemiI: 0.55 }],
+  [-0.12, { fog: 0x161f3a, hemiS: 0x324676, hemiG: 0x12161c, sun: 0x9db2ff, sunI: 0.38, hemiI: 0.55 }],
   [0.0, { fog: 0xd88a5c, hemiS: 0x8a7aa0, hemiG: 0x3a3028, sun: 0xff8a4a, sunI: 0.9, hemiI: 0.65 }],
   [0.12, { fog: 0xe8c6a2, hemiS: 0xb9c8e0, hemiG: 0x5b5a3c, sun: 0xffc98a, sunI: 2.0, hemiI: 0.95 }],
   [0.35, { fog: 0xb3cde6, hemiS: 0xc9defa, hemiG: 0x7d8a5c, sun: 0xfff1dc, sunI: 2.55, hemiI: 1.4 }],

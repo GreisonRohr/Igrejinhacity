@@ -3,6 +3,15 @@
 Formato por data; o mais recente em cima. Detalhes técnicos nos commits do branch `ccr-4e60f86c-o43ab6`.
 
 
+## 2026-11-28 — Lote visual 2: canteiros pela foto, Fiat Argo, noite
+- Canteiro central onde a seção oficial diz "0" mas a foto mostra floreira (Castelo Branco entre a João Corrêa e
+  z≈215 e mais 14 trechos): medido na imagem aérea original de 0,2 m/px, decisão por trecho entre cruzamentos;
+  sem faixa pintada sobre canteiro; grama em tom mais natural. Detalhes: `docs/piloto-quadras.md`.
+- Fiat Argo (CC BY, wjmatos) na frota, ~58 mil triângulos. Vidros com transmissão (glTF) viram vidro comum: o
+  three.js desenhava a cena opaca duas vezes (1274 → 717 chamadas).
+- Noite: céu em degradê (zênite azul profundo, brilho quente da cidade no horizonte), luar mais claro, janelas e
+  vitrines variando uma a uma (apagadas, luz quente ou fria, brilho), vitrines com luz de teto e prateleiras.
+
 ## 2026-11-28 — Cidade inteira pelas quadras (padrão) + Lote visual 1
 - Sistema de quadras promovido a padrão e aplicado à cidade toda; formato v3 por peças (2,4 MB de dados, contra 30 MB
   estimados no formato anterior), consulta de piso por peças, carga em lotes; `?estavel` = Centro 7 (rollback).
