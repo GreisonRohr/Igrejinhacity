@@ -28,7 +28,10 @@ let seed = 99;
 const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 const pick = a => a[Math.floor(rand() * a.length)];
 
-const WALLS = [0xf4f0e6, 0xf2e6c4, 0xf0dcc8, 0xe4ece3, 0xf7f2dc, 0xecd2b0, 0xdbe6f0, 0xd5e3cc, 0xf6e9d8, 0xffffff, 0xf3d9d9].map(c => new THREE.Color(c));
+// casas de Igrejinha: maioria clara (branco, creme, gelo), mas com amarelos, salmão, verdes, azuis e terracota bem
+// presentes nas ruas dos bairros (Street View dos bairros); cores mais vivas repetidas menos
+const WALLS = [0xf4f0e6, 0xf2e6c4, 0xf0dcc8, 0xe4ece3, 0xf7f2dc, 0xecd2b0, 0xdbe6f0, 0xd5e3cc, 0xf6e9d8, 0xffffff, 0xf3d9d9,
+  0xf4f0e6, 0xf7f2dc, 0xffffff, 0xeedb9c, 0xe9c77d, 0xe8b494, 0xd99a7a, 0xb9d3a8, 0xa9c79f, 0xb7cfe3, 0x9fbcd6, 0xd49b77, 0xc98b6b, 0xe7d0e2].map(c => new THREE.Color(c));
 const COM_WALLS = [0xf4f0e6, 0xe9e2d4, 0xf2e6c4, 0xdedad2, 0xf0dcc8, 0xd9e2ea].map(c => new THREE.Color(c));
 const IND_WALLS = [0xe9ebee, 0xdfe3e8, 0xf2f2f0, 0xd8dde3].map(c => new THREE.Color(c));
 const ROOFS = [0xa4452c, 0x8a3b26, 0xb5553a, 0x9a5a3b, 0x7a3a28, 0xa85a32, 0x6b4a3a].map(c => new THREE.Color(c));
@@ -374,6 +377,8 @@ export class City {
     await tick(0.3);
     await this.buildBuildings(f => tick(0.3 + f * 0.6));
     this.buildFronts();
+    if (this.lotes) this.buildLotWalls(this.lotes);
+    this.buildPlants();
     this.buildLamps();
     await tick(0.95);
     for (const c of this.chunks.values()) {
@@ -1157,7 +1162,7 @@ export class City {
       const dcol = DOORS[Math.floor(hash(f.cz + 2, f.cx) * DOORS.length)], dw = 0.48, D = (q, s2, y) => [q[0] + ux * s2 + ox * 0.03, y, q[1] + uz * s2 + oz * 0.03];
       f.ch.walls.quad(D([dx0, dz0], -dw, f.floor), D([dx0, dz0], dw, f.floor), D([dx0, dz0], dw, f.floor + 2.1), D([dx0, dz0], -dw, f.floor + 2.1), plainUV, dcol, 0, [ox, 0, oz]);
       f.ch.walls.box(dx0 + ox * 0.35, f.floor - 0.25, dz0 + oz * 0.35, 1.4, 0.25, 0.6, ux, uz, C.concreteDark, 0.0001);
-      if (k < 2) continue;                                                           // casa colada na calçada: sem muro
+      if (k < 2 || this.lotes) continue;   // casa colada na calçada: sem muro; com os lotes da Prefeitura o muro vem de buildLotWalls
       const A = [a[0] + ox * off - ux * ext, a[1] + oz * off - uz * ext], B = [b[0] + ox * off + ux * ext, b[1] + oz * off + uz * ext], L = len + 2 * ext;
       let ok = true; for (let t = 0; t <= 1.0001 && ok; t += 0.1) { const x = A[0] + (B[0] - A[0]) * t, z = A[1] + (B[1] - A[1]) * t; if (this.blocked(x, z, 0.25) || this.surfOffset(x, z) > 0) ok = false; }
       if (!ok) continue;
@@ -1184,7 +1189,51 @@ export class City {
       this.addCollider(poly, (A[0] + B[0]) / 2, (A[1] + B[1]) / 2, -1);
     }
     this._fronts = null;
-    this.buildPlants();
+  }
+
+  /** Muros, grades, portões e divisas pelos lotes oficiais (scripts/build-lotes.mjs → lotes.data.json): mesmo traçado
+   *  da Prefeitura; estilo sorteado por lote (muro alto rebocado, muro baixo com grade, muro baixo com pilares); portão
+   *  de chapa; divisa lateral de bloco. Faces só onde se vê (2 lados + topo) e na malha das paredes: nenhuma chamada a mais. */
+  buildLotWalls(S) {
+    const H = this.t, uvP = [[0, 0.1], [1, 0.1], [1, 0.2], [0, 0.2]], up = [0, 1, 0];
+    const GATE = [0x2b2e33, 0x3a3f45, 0x5a3d2b, 0xe9e9e6, 0x2f5d3a].map(c => new THREE.Color(c)), FENCE = [new THREE.Color(0x2b2e33), new THREE.Color(0xeeeeea)];
+    const BLOCO = new THREE.Color(0xb9b5ab);
+    // parede fina de a até b: 2 faces + topo, base acompanhando o terreno em pedaços de até 4 m
+    const wall = (ch, a, b, h, th, col, y0 = 0) => {
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.05) return;
+      const ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, nx = -uz * th / 2, nz = ux * th / 2, k = Math.max(1, Math.ceil(L / 4));
+      for (let i = 0; i < k; i++) {
+        const p0 = [a[0] + ux * L * i / k, a[1] + uz * L * i / k], p1 = [a[0] + ux * L * (i + 1) / k, a[1] + uz * L * (i + 1) / k];
+        const g0 = H.heightAt(p0[0], p0[1]), g1 = H.heightAt(p1[0], p1[1]), yb0 = g0 - 0.15 + y0, yb1 = g1 - 0.15 + y0, yt0 = g0 + y0 + h, yt1 = g1 + y0 + h;
+        for (const sd of [1, -1]) ch.walls.quad([p0[0] + nx * sd, yb0, p0[1] + nz * sd], [p1[0] + nx * sd, yb1, p1[1] + nz * sd], [p1[0] + nx * sd, yt1, p1[1] + nz * sd], [p0[0] + nx * sd, yt0, p0[1] + nz * sd], uvP, col, 0, [nx * sd, 0, nz * sd]);
+        ch.walls.quad([p0[0] + nx, yt0, p0[1] + nz], [p1[0] + nx, yt1, p1[1] + nz], [p1[0] - nx, yt1, p1[1] - nz], [p0[0] - nx, yt0, p0[1] - nz], uvP, col, 0, up);
+      }
+    };
+    const pillar = (ch, p, h, col) => ch.walls.box(p[0], H.heightAt(p[0], p[1]) - 0.15, p[1], 0.32, h + 0.3, 0.32, 1, 0, col, 0.0001);
+    let n = 0;
+    for (let i = 0; i < S.length; i += 6) {
+      const a = [S[i] / 100, S[i + 1] / 100], b = [S[i + 2] / 100, S[i + 3] / 100], type = S[i + 4], seed = S[i + 5] / 1000;
+      if (this.blocked((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0.2)) continue;   // marco ou prédio por cima (planta deslocada)
+      const ch = this.chunk((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+      const style = seed < 0.35 ? 0 : seed < 0.72 ? 1 : 2, col = new THREE.Color(WALLS[Math.floor(seed * 7919) % WALLS.length]).multiplyScalar(0.93);
+      if (type === 1) { wall(ch, a, b, 1.75 + (seed * 13 % 1) * 0.2, 0.06, GATE[Math.floor(seed * 31) % GATE.length]); n++; continue; }   // portão de chapa
+      if (type === 2) { wall(ch, a, b, 1.7 + (seed * 7 % 1) * 0.3, 0.14, (seed * 17 % 1) < 0.5 ? BLOCO : col); n++; continue; }   // divisa
+      if (style === 0) { const h = 1.6 + (seed * 11 % 1) * 0.5; wall(ch, a, b, h, 0.16, col); pillar(ch, a, h, col); pillar(ch, b, h, col); }
+      else if (style === 1) {   // muro baixo + grade (montantes a cada 1,5 m e dois corrimãos)
+        const h = 0.5 + (seed * 11 % 1) * 0.35, fc = FENCE[(seed * 23 % 1) < 0.7 ? 0 : 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        wall(ch, a, b, h, 0.16, col);
+        for (const yy of [h + 0.05, h + 1.05]) wall(ch, a, b, 0.05, 0.05, fc, yy);
+        for (let d = 0; d <= L + 1e-6; d += Math.max(0.5, L / Math.max(1, Math.round(L / 1.5)))) { const q = [a[0] + (b[0] - a[0]) * d / L, a[1] + (b[1] - a[1]) * d / L]; ch.walls.box(q[0], H.heightAt(q[0], q[1]) + h, q[1], 0.05, 1.15, 0.05, 1, 0, fc, 0.0001); }
+      } else { const h = 0.9 + (seed * 11 % 1) * 0.4; wall(ch, a, b, h, 0.16, col); pillar(ch, a, h, col); pillar(ch, b, h, col); }
+      // canteiro do lado de dentro em muro baixo/grade
+      if (style !== 0) {
+        const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
+        const sd = this.surfOffset(mx - uz * 0.9, mz + ux * 0.9) > 0 ? -1 : 1, ox = -uz * sd, oz = ux * sd;   // lado oposto à calçada
+        for (let t = 0.8; t < L - 0.8; t += 1.7) { const px = a[0] + ux * t + ox * 0.6, pz = a[1] + uz * t + oz * 0.6, hv = hash(px, pz); if (hv < 0.35 || this.blocked(px, pz, 0.4)) continue; this._plants.push([px, H.heightAt(px, pz), pz, 0.5 + hv * 0.6, hv < 0.6 ? 0 : hv < 0.8 ? 1 : 2, hash(pz, px)]); }
+      }
+      n++;
+    }
+    this.lotWalls = n;
   }
 
   /** Plantas dos quintais do piloto: 3 malhas instanciadas (arbusto redondo, cone, flores), cor e escala por planta. */

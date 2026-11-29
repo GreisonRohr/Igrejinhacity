@@ -126,6 +126,8 @@ if (PILOTO) { piloto = new Piloto(await fetchPackedJSON(BASE + 'data/piloto.data
 const LM = placeLandmarks(world, terrain);
 const city = new City(world, terrain, Q, LM.exclusions);
 city.piloto = piloto;
+// muros, grades e portões pelos lotes da Prefeitura (scripts/build-lotes.mjs); só com as quadras (o traçado é o mesmo)
+if (piloto) city.lotes = (await fetchPackedJSON(BASE + 'data/lotes.data.json').catch(() => null))?.s || null;
 // cores reais dos telhados, tiradas da imagem aérea da Prefeitura (scripts/build-roofs.py)
 city.roofColors = await fetchPackedJSON(BASE + 'data/roofs.data.json').catch(() => null);
 city.roofShapes = await fetchPackedJSON(BASE + 'data/roofshape.data.json').catch(() => null);   // laje, duas ou quatro águas
