@@ -115,6 +115,13 @@ indicado e no tag local `etapa-N-*`).
 - Etapa 4 (centro inteiro): https://claude.ai/artifact/4KiPGeX2W93wtJexKqtQUf
 - O link principal continua no Centro 7. Detalhes e rollback: `docs/piloto-quadras.md`.
 
+## Principal — Ruas e bairros pelos lotes (29/11/2026, versão 1795975966-7bf5)
+- Muros, grades, portões de chapa e divisas laterais pelos 13.465 lotes oficiais da Prefeitura (frente = divisa do
+  lote sobre o alinhamento da quadra, sem trecho com prédio); canteiros atrás dos muros baixos; colisão na frente.
+- Casas com cores típicas dos bairros (amarelo, salmão, verde, azul, terracota) entre as claras.
+- Carros estacionados com 2 chamadas por modelo (antes ~10).
+- 14/14 suítes nos dois modos; cidade 708 chamadas / 2307k / 149 MB; estável 701 / 2245k / 131 MB.
+
 ## Principal — Parque da Oktoberfest e árvores (29/11/2026, versão 1795956045-c500)
 - Festhalle e antigo ginásio (Bierhalle) como são: abóbada metálica, paredes creme com janelas altas (ortofoto 2016 +
   foto de 2004, domínio público); ginásio identificado pela posição na ortofoto.

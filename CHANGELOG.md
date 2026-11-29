@@ -3,6 +3,13 @@
 Formato por data; o mais recente em cima. Detalhes técnicos nos commits do branch `ccr-4e60f86c-o43ab6`.
 
 
+## 2026-11-29 — Ruas e bairros pelos lotes da Prefeitura
+- `scripts/build-lotes.mjs`: frente de cada lote (divisa sobre o alinhamento da quadra) e primeiros 6 m das divisas
+  laterais, sem os trechos com prédio → `lotes.data.json`; no jogo, muro rebocado alto, muro baixo com grade ou muro
+  baixo com pilares, portão de chapa e divisa de bloco, em malha própria visível até 400 m; colisão no muro da frente;
+  nada a menos de 12 m de ponte.
+- Paleta das casas com as cores vivas que aparecem nos bairros; carros estacionados com malha única fora a pintura.
+
 ## 2026-11-29 — Parque da Oktoberfest como é hoje; árvores em toda a cidade
 - Festhalle e Bierhalle (antigo ginásio) com abóbada metálica e paredes de alvenaria creme, conforme a ortofoto e a
   foto de 2004; ginásio identificado pela posição real (antes o papel ia para um galpão de duas águas).
