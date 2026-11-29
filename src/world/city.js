@@ -213,7 +213,7 @@ export class City {
     const S = far && Math.hypot(x, z) > FAR_R ? FAR_CHUNK : CHUNK;
     const k = (S === CHUNK ? '' : 'F') + Math.floor(x / S) + ',' + Math.floor(z / S);
     let c = this.chunks.get(k);
-    if (!c) this.chunks.set(k, c = { walls: new GeoBuilder(), roofs: new GeoBuilder(), shops: new GeoBuilder(), ao: new GeoBuilder(), roads: new GeoBuilder(), cobble: new GeoBuilder(), walk: new GeoBuilder(), walkC: new GeoBuilder(), signs: new GeoBuilder(), marks: new GeoBuilder(), bridge: new GeoBuilder(), cx: (Math.floor(x / S) + 0.5) * S, cz: (Math.floor(z / S) + 0.5) * S, size: S, meshes: [] });
+    if (!c) this.chunks.set(k, c = { walls: new GeoBuilder(), fence: new GeoBuilder(), roofs: new GeoBuilder(), shops: new GeoBuilder(), ao: new GeoBuilder(), roads: new GeoBuilder(), cobble: new GeoBuilder(), walk: new GeoBuilder(), walkC: new GeoBuilder(), signs: new GeoBuilder(), marks: new GeoBuilder(), bridge: new GeoBuilder(), cx: (Math.floor(x / S) + 0.5) * S, cz: (Math.floor(z / S) + 0.5) * S, size: S, meshes: [] });
     return c;
   }
 
@@ -382,7 +382,7 @@ export class City {
     this.buildLamps();
     await tick(0.95);
     for (const c of this.chunks.values()) {
-      for (const [key, mat, shadow] of [['walls', this.wallMat, true], ['roofs', this.roofMat, true], ['shops', this.shopMat, false], ['ao', this.aoMat, false], ['roads', this.roadMat, false], ['cobble', this.cobbleMat, false], ['walk', this.walkMat, false], ['walkC', this.walkCMat, false], ['signs', this.signMat, false], ['marks', this.markMat, false], ['bridge', this.bridgeMat, true]]) {
+      for (const [key, mat, shadow] of [['walls', this.wallMat, true], ['fence', this.wallMat, false], ['roofs', this.roofMat, true], ['shops', this.shopMat, false], ['ao', this.aoMat, false], ['roads', this.roadMat, false], ['cobble', this.cobbleMat, false], ['walk', this.walkMat, false], ['walkC', this.walkCMat, false], ['signs', this.signMat, false], ['marks', this.markMat, false], ['bridge', this.bridgeMat, true]]) {
         const g = c[key].build(); c[key] = null;
         if (!g) continue;
         freeAfterUpload(g);
@@ -1201,35 +1201,45 @@ export class City {
     // parede fina de a até b: 2 faces + topo, base acompanhando o terreno em pedaços de até 4 m
     const wall = (ch, a, b, h, th, col, y0 = 0) => {
       const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.05) return;
-      const ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, nx = -uz * th / 2, nz = ux * th / 2, k = Math.max(1, Math.ceil(L / 4));
+      const ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, nx = -uz * th / 2, nz = ux * th / 2, k = Math.max(1, Math.ceil(L / 8));
       for (let i = 0; i < k; i++) {
         const p0 = [a[0] + ux * L * i / k, a[1] + uz * L * i / k], p1 = [a[0] + ux * L * (i + 1) / k, a[1] + uz * L * (i + 1) / k];
         const g0 = H.heightAt(p0[0], p0[1]), g1 = H.heightAt(p1[0], p1[1]), yb0 = g0 - 0.15 + y0, yb1 = g1 - 0.15 + y0, yt0 = g0 + y0 + h, yt1 = g1 + y0 + h;
-        for (const sd of [1, -1]) ch.walls.quad([p0[0] + nx * sd, yb0, p0[1] + nz * sd], [p1[0] + nx * sd, yb1, p1[1] + nz * sd], [p1[0] + nx * sd, yt1, p1[1] + nz * sd], [p0[0] + nx * sd, yt0, p0[1] + nz * sd], uvP, col, 0, [nx * sd, 0, nz * sd]);
-        ch.walls.quad([p0[0] + nx, yt0, p0[1] + nz], [p1[0] + nx, yt1, p1[1] + nz], [p1[0] - nx, yt1, p1[1] - nz], [p0[0] - nx, yt0, p0[1] - nz], uvP, col, 0, up);
+        for (const sd of [1, -1]) ch.fence.quad([p0[0] + nx * sd, yb0, p0[1] + nz * sd], [p1[0] + nx * sd, yb1, p1[1] + nz * sd], [p1[0] + nx * sd, yt1, p1[1] + nz * sd], [p0[0] + nx * sd, yt0, p0[1] + nz * sd], uvP, col, 0, [nx * sd, 0, nz * sd]);
+        ch.fence.quad([p0[0] + nx, yt0, p0[1] + nz], [p1[0] + nx, yt1, p1[1] + nz], [p1[0] - nx, yt1, p1[1] - nz], [p0[0] - nx, yt0, p0[1] - nz], uvP, col, 0, up);
       }
     };
-    const pillar = (ch, p, h, col) => ch.walls.box(p[0], H.heightAt(p[0], p[1]) - 0.15, p[1], 0.32, h + 0.3, 0.32, 1, 0, col, 0.0001);
+    const pillar = (ch, p, h, col) => ch.fence.box(p[0], H.heightAt(p[0], p[1]) - 0.15, p[1], 0.32, h + 0.3, 0.32, 1, 0, col, 0.0001);
     let n = 0;
     for (let i = 0; i < S.length; i += 6) {
       const a = [S[i] / 100, S[i + 1] / 100], b = [S[i + 2] / 100, S[i + 3] / 100], type = S[i + 4], seed = S[i + 5] / 1000;
       if (this.blocked((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0.2)) continue;   // marco ou prédio por cima (planta deslocada)
-      const ch = this.chunk((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+      const ch = this.chunk((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);   // malha própria ("fence"): some além da distância de detalhe, sem sombra
       const style = seed < 0.35 ? 0 : seed < 0.72 ? 1 : 2, col = new THREE.Color(WALLS[Math.floor(seed * 7919) % WALLS.length]).multiplyScalar(0.93);
+      if (type !== 2) {   // muro e portão da frente bloqueiam a passagem (divisa fica dentro dos lotes)
+        const L = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / L * 0.12, nz = (b[0] - a[0]) / L * 0.12;
+        this.addCollider([[a[0] + nx, a[1] + nz], [b[0] + nx, b[1] + nz], [b[0] - nx, b[1] - nz], [a[0] - nx, a[1] - nz]], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, -1);
+      }
       if (type === 1) { wall(ch, a, b, 1.75 + (seed * 13 % 1) * 0.2, 0.06, GATE[Math.floor(seed * 31) % GATE.length]); n++; continue; }   // portão de chapa
       if (type === 2) { wall(ch, a, b, 1.7 + (seed * 7 % 1) * 0.3, 0.14, (seed * 17 % 1) < 0.5 ? BLOCO : col); n++; continue; }   // divisa
       if (style === 0) { const h = 1.6 + (seed * 11 % 1) * 0.5; wall(ch, a, b, h, 0.16, col); pillar(ch, a, h, col); pillar(ch, b, h, col); }
       else if (style === 1) {   // muro baixo + grade (montantes a cada 1,5 m e dois corrimãos)
         const h = 0.5 + (seed * 11 % 1) * 0.35, fc = FENCE[(seed * 23 % 1) < 0.7 ? 0 : 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
         wall(ch, a, b, h, 0.16, col);
-        for (const yy of [h + 0.05, h + 1.05]) wall(ch, a, b, 0.05, 0.05, fc, yy);
-        for (let d = 0; d <= L + 1e-6; d += Math.max(0.5, L / Math.max(1, Math.round(L / 1.5)))) { const q = [a[0] + (b[0] - a[0]) * d / L, a[1] + (b[1] - a[1]) * d / L]; ch.walls.box(q[0], H.heightAt(q[0], q[1]) + h, q[1], 0.05, 1.15, 0.05, 1, 0, fc, 0.0001); }
+        wall(ch, a, b, 0.05, 0.05, fc, h + 1.05);   // corrimão de cima
+        // montantes a cada ~2 m: uma lâmina fina em cruz (2 quads, 4 triângulos) em vez de caixa
+        const ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, w = 0.03;
+        for (let d = 0; d <= L + 1e-6; d += Math.max(0.6, L / Math.max(1, Math.round(L / 2)))) {
+          const q = [a[0] + ux * d, a[1] + uz * d], y0 = H.heightAt(q[0], q[1]) + h, y1 = y0 + 1.1;
+          ch.fence.quad([q[0] - ux * w, y0, q[1] - uz * w], [q[0] + ux * w, y0, q[1] + uz * w], [q[0] + ux * w, y1, q[1] + uz * w], [q[0] - ux * w, y1, q[1] - uz * w], uvP, fc, 0, [-uz, 0, ux]);
+          ch.fence.quad([q[0] - ux * w, y0, q[1] - uz * w], [q[0] + ux * w, y0, q[1] + uz * w], [q[0] + ux * w, y1, q[1] + uz * w], [q[0] - ux * w, y1, q[1] - uz * w], uvP, fc, 0, [uz, 0, -ux]);
+        }
       } else { const h = 0.9 + (seed * 11 % 1) * 0.4; wall(ch, a, b, h, 0.16, col); pillar(ch, a, h, col); pillar(ch, b, h, col); }
       // canteiro do lado de dentro em muro baixo/grade
       if (style !== 0) {
         const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
         const sd = this.surfOffset(mx - uz * 0.9, mz + ux * 0.9) > 0 ? -1 : 1, ox = -uz * sd, oz = ux * sd;   // lado oposto à calçada
-        for (let t = 0.8; t < L - 0.8; t += 1.7) { const px = a[0] + ux * t + ox * 0.6, pz = a[1] + uz * t + oz * 0.6, hv = hash(px, pz); if (hv < 0.35 || this.blocked(px, pz, 0.4)) continue; this._plants.push([px, H.heightAt(px, pz), pz, 0.5 + hv * 0.6, hv < 0.6 ? 0 : hv < 0.8 ? 1 : 2, hash(pz, px)]); }
+        for (let t = 0.8; t < L - 0.8; t += 2.2) { const px = a[0] + ux * t + ox * 0.6, pz = a[1] + uz * t + oz * 0.6, hv = hash(px, pz); if (hv < 0.55 || this.blocked(px, pz, 0.4)) continue; this._plants.push([px, H.heightAt(px, pz), pz, 0.5 + hv * 0.6, hv < 0.6 ? 0 : hv < 0.8 ? 1 : 2, hash(pz, px)]); }
       }
       n++;
     }
@@ -1261,7 +1271,7 @@ export class City {
       const d = Math.max(0, Math.hypot(px - c.cx, pz - c.cz) - c.size * 0.7);
       for (const m of c.meshes) {
         const k = m.userData.kind;
-        m.visible = d < (k === 'marks' || k === 'walk' || k === 'ao' ? this.detailDist : k === 'roads' || k === 'cobble' ? this.roadDist : this.buildDist);
+        m.visible = d < (k === 'marks' || k === 'walk' || k === 'ao' || k === 'fence' ? this.detailDist : k === 'roads' || k === 'cobble' ? this.roadDist : this.buildDist);
       }
     }
   }
