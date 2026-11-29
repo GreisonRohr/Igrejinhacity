@@ -3,6 +3,11 @@
 Formato por data; o mais recente em cima. Detalhes técnicos nos commits do branch `ccr-4e60f86c-o43ab6`.
 
 
+## 2026-11-29 — Parque da Oktoberfest como é hoje; árvores em toda a cidade
+- Festhalle e Bierhalle (antigo ginásio) com abóbada metálica e paredes de alvenaria creme, conforme a ortofoto e a
+  foto de 2004; ginásio identificado pela posição real (antes o papel ia para um galpão de duas águas).
+- 18 mil árvores reais (copas da ortofoto), alcance 1,9 km; reboco das paredes menos carregado.
+
 ## 2026-11-29 — Lote visual 3: VW Voyage, lajes limpas
 - VW Voyage GL 1.8 (CC BY, lael.eugenio) na frota: ~58 mil triângulos, versão estacionada com 5 mil.
 - Lajes sem pontos pretos: a laje tinha UV constante e o mapa normal da telha ficava sem tangente (pixels pretos

@@ -115,6 +115,12 @@ indicado e no tag local `etapa-N-*`).
 - Etapa 4 (centro inteiro): https://claude.ai/artifact/4KiPGeX2W93wtJexKqtQUf
 - O link principal continua no Centro 7. Detalhes e rollback: `docs/piloto-quadras.md`.
 
+## Principal — Parque da Oktoberfest e árvores (29/11/2026, versão 1795956045-c500)
+- Festhalle e antigo ginásio (Bierhalle) como são: abóbada metálica, paredes creme com janelas altas (ortofoto 2016 +
+  foto de 2004, domínio público); ginásio identificado pela posição na ortofoto.
+- Árvores reais detectadas na foto: 18 mil (antes 9 mil), alcance de 1,2 para 1,9 km; reboco das paredes mais suave.
+- 14/14 suítes nos dois modos; cidade 743 chamadas / 2258k / 142 MB; estável 728 / 2245k / 131 MB.
+
 ## Principal — Lote visual 3 (29/11/2026, versão 1795950578-9d8e)
 - VW Voyage (CC BY, lael.eugenio); lajes e cumeeiras sem pontos pretos.
 - 14/14 suítes nos dois modos; cidade 742 chamadas (limite 750) / 2263k triângulos / 131 MB; estável 727 / 2249k / 120 MB.

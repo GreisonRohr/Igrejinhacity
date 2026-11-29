@@ -58,3 +58,9 @@ canteiro, abrigo de telha com brasão e placas de direção na esquina SW da pra
 - Notícias 1150/1160/1198: eventos na Rua Coberta e na Av. Castelo Branco.
 - Drive do Plano Diretor (PDDURA 2020): mapas, zoneamento, patrimônio georreferenciado (anexo 10D, já no jogo pelo GEO)
   e gabaritos viários (anexo 9B3; as larguras já vêm da camada ruas_estradas do GEO).
+
+## Parque da Oktoberfest (29/11/2026)
+- Ortofoto 2016 da Prefeitura (0,2 m/px): implantação — Festhalle de abóbada no centro (−200, −762), antigo ginásio de
+  abóbada ao sul (−237, −675), dois pavilhões de duas águas a leste, tendas brancas, roda-gigante.
+- Commons "Oktober2004-parque.JPG" (domínio público, 2004): pavilhões de abóbada com paredes creme, pórtico, tendas.
+- Commons "Vila Germânica III.jpg" (CC BY-SA 2.0, 2008): casinhas da Vila Germânica (enxaimel branco, telha cerâmica).
