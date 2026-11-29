@@ -177,3 +177,19 @@ Causas vistas na foto (`docs/lote2/altura-sombra-predios-altos.jpg`):
 - plantas do Google deslocadas em relação à foto (até ~5 m).
 Altura segue: cadastro (prédios grandes) → OSM → sorteio. Alternativas: deslocamento por relevo (precisa do centro
 de cada foto do voo), levantamento manual dos ~150 prédios do centro, ou dado de altura de outra fonte.
+
+## Altura dos prédios: Google Open Buildings 2.5D Temporal (29/11/2026) — adotado
+
+Fonte: https://sites.research.google/gr/open-buildings/temporal — raster anual de altura de prédio relativa ao terreno
+(2016–2023, resolução efetiva 4 m, pixel 0,5 m, UTM 22S), CC BY 4.0 / ODbL, erro médio informado 1,5 m. Dois
+ladrilhos de 2023 cobrem a cidade (`gs://open-buildings-temporal-data/v1/geotiffs/95194_2023_06_30/`, ~625 MB, não
+versionados). `scripts/build-alturas.py` amostra cada planta a cada 1 m (pixels com presença ≥ 0,5) e grava o
+percentil 65 em `data/alturas-obt.json`; `build-geo-extra.mjs` leva para `geoextra` (`hobt`, dm).
+
+Conferência com prédios conhecidos (percentil 80): Dona Lili 9 pav. → 28,5 m; Monaco 14 → 38,5 m; Heidelberg 11 → 29 m
+(alto sai baixo pela resolução de 4 m); Orlando 8 → 50 m (mistura com vizinho). Na cidade: 23.111 de 30.000 prédios com
+altura; mediana 5,5 m, P90 7,5 m, P99 12 m.
+
+Regra no jogo (`src/main.js`): parede = medida − telhado (até 1,5 m); andares = parede ÷ 3 m; prédio com ≥ 3 pavimentos
+no cadastro fica com o maior dos dois; pavilhão industrial grande fica sem andares (4–16 m); medida > 45 m e > 2× o
+cadastro é descartada. Sem medida: cadastro → OSM → estimativa, como antes.

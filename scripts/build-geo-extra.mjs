@@ -2,6 +2,7 @@
 //  - pavimentos reais: soma da área construída das unidades do cadastro dentro de cada prédio ÷ área do térreo
 //  - nome do edifício/condomínio; uso pelo zoneamento (zona industrial)
 //  - endereços (rua + número) e bairros para o HUD; pontos turísticos, patrimônio histórico e feiras
+//  - altura medida por prédio (Google Open Buildings 2.5D Temporal, data/alturas-obt.json)
 // Saída: public/data/geoextra.data.json
 import fs from 'node:fs';
 import zlib from 'node:zlib';
@@ -77,7 +78,10 @@ if (fs.existsSync(R + 'censo2022.geojson')) for (const f of load('censo2022')) {
   const p = f.properties, d = (p['Total de pessoas'] || 0) / Math.max(0.001, p.AREA_KM2 || 1);
   for (const pg of polys(f.geometry)) censo.push([Math.round(d), pg.filter((q, k) => k % 2 === 0).map(q => q.map(v => Math.round(v)))]);
 }
-const out = { floors, ind, names, addr, bairros, places, censo };
+// 6. altura medida (Google Open Buildings 2.5D Temporal 2023, CC BY 4.0 — scripts/build-alturas.py): decímetros, 0 = sem dado
+const hobt = new Array(world.buildings.length).fill(0);
+if (fs.existsSync('data/alturas-obt.json')) for (const [i, v] of Object.entries(JSON.parse(fs.readFileSync('data/alturas-obt.json')))) hobt[+i] = v;
+const out = { floors, ind, names, addr, bairros, places, censo, hobt };
 fs.writeFileSync('public/data/geoextra.data.json', JSON.stringify({ gzip_base64: zlib.gzipSync(JSON.stringify(out), { level: 9 }).toString('base64') }));
 const fc = floors.filter(v => v > 0);
 console.log({ predios_com_pavimentos: fc.length, acima_4: fc.filter(v => v >= 4).length, max: Math.max(...fc), nomes: names.length, enderecos: addr.length, industriais: ind.filter(Boolean).length, bairros: bairros.length, setores_censo: censo.length, lugares: places.length, KB: Math.round(fs.statSync('public/data/geoextra.data.json').size / 1024) });

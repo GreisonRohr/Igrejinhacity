@@ -91,6 +91,20 @@ if (geoX) world.buildings.forEach((b, i) => {
   if (lv !== b.lv && b.kind === 'industrial' && area > 600) b.h = Math.max(b.h, Math.min(14, lv * 4)); // pavilhão: pé-direito alto, sem andares
   else if (lv !== b.lv) { b.lv = lv; b.h = lv * 3.0 + 0.4; if (lv >= 3 && b.kind === 'house') b.kind = 'commercial'; }
   if (geoX.ind[i] && area > 300 && b.kind !== 'industrial') { b.kind = 'industrial'; b.h = Math.max(b.h, 8); }
+  // altura medida (Google Open Buildings 2.5D, 2023) vale mais que a estimativa: a medida inclui o telhado (~1,5 m);
+  // prédio com ≥ 3 pavimentos no cadastro fica com o maior dos dois (a 4 m de resolução o alto sai baixo);
+  // pavilhão fica sem andares; valor absurdo frente ao cadastro (> 2× e > 45 m: mistura com vizinho alto) é ignorado
+  const hm = (geoX.hobt?.[i] || 0) / 10;
+  if (hm >= 2.5 && !(hm > 45 && fl > 0 && hm > fl * 6)) {
+    const wall = Math.max(2.8, hm - Math.min(1.5, hm * 0.2));
+    if (b.kind === 'industrial' && area > 600) b.h = Math.min(16, Math.max(4, wall));
+    else {
+      if (fl >= 3 && fl * 3.0 + 0.4 > wall) { b.lv = fl; b.h = fl * 3.0 + 0.4; }
+      else { b.lv = Math.max(1, Math.round(wall / 3.0)); b.h = Math.round(wall * 10) / 10; }
+      if (b.lv >= 3 && b.kind === 'house') b.kind = 'commercial';
+    }
+    b.hMed = 1;
+  }
 });
 if (geoX) for (const p of geoX.places) world.places.push(p);
 if (turismo) for (const p of turismo.places) world.places.push(p);
