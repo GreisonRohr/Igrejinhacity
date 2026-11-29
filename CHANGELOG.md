@@ -3,6 +3,11 @@
 Formato por data; o mais recente em cima. Detalhes técnicos nos commits do branch `ccr-4e60f86c-o43ab6`.
 
 
+## 2026-11-29 — Altura real dos prédios
+- Altura medida por prédio (Google Open Buildings 2.5D Temporal 2023, CC BY 4.0) em 23 mil dos 30 mil prédios,
+  convertida em parede e andares; cadastro da Prefeitura prevalece quando maior. Altura pela sombra da ortofoto foi
+  testada e descartada (sol alto, prédios inclinados na foto). Avatares Ready Player Me descartados (licença incerta).
+
 ## 2026-11-28 — Lote visual 2: canteiros pela foto, Fiat Argo, noite
 - Canteiro central onde a seção oficial diz "0" mas a foto mostra floreira (Castelo Branco entre a João Corrêa e
   z≈215 e mais 14 trechos): medido na imagem aérea original de 0,2 m/px, decisão por trecho entre cruzamentos;

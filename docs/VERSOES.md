@@ -115,6 +115,11 @@ indicado e no tag local `etapa-N-*`).
 - Etapa 4 (centro inteiro): https://claude.ai/artifact/4KiPGeX2W93wtJexKqtQUf
 - O link principal continua no Centro 7. Detalhes e rollback: `docs/piloto-quadras.md`.
 
+## Principal — Alturas medidas (29/11/2026, versão 1795917998-6b7a)
+- 23.111 prédios com altura do Google Open Buildings 2.5D Temporal 2023 (CC BY 4.0); cadastro prevalece quando maior.
+- 14/14 suítes nos dois modos; cidade 724 chamadas / 2262k triângulos / 129 MB; estável 716 / 2247k / 118 MB.
+- Imagens: `docs/lote2/alturas-*.jpg`. Método: `docs/auditoria-geo.md`.
+
 ## Principal — Lote visual 2 (28/11/2026, versão 1795901788-141b)
 - Canteiro da Castelo Branco (e mais 14 trechos) medido na foto aérea de 0,2 m/px; sem faixa pintada sobre canteiro.
 - Fiat Argo (CC BY, wjmatos); vidro sem transmissão (corrigiu cena desenhada duas vezes: 1274 → 717 chamadas).
