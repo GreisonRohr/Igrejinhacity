@@ -115,6 +115,10 @@ indicado e no tag local `etapa-N-*`).
 - Etapa 4 (centro inteiro): https://claude.ai/artifact/4KiPGeX2W93wtJexKqtQUf
 - O link principal continua no Centro 7. Detalhes e rollback: `docs/piloto-quadras.md`.
 
+## Principal — Lote visual 3 (29/11/2026, versão 1795950578-9d8e)
+- VW Voyage (CC BY, lael.eugenio); lajes e cumeeiras sem pontos pretos.
+- 14/14 suítes nos dois modos; cidade 742 chamadas (limite 750) / 2263k triângulos / 131 MB; estável 727 / 2249k / 120 MB.
+
 ## Principal — Alturas medidas (29/11/2026, versão 1795917998-6b7a)
 - 23.111 prédios com altura do Google Open Buildings 2.5D Temporal 2023 (CC BY 4.0); cadastro prevalece quando maior.
 - 14/14 suítes nos dois modos; cidade 724 chamadas / 2262k triângulos / 129 MB; estável 716 / 2247k / 118 MB.
