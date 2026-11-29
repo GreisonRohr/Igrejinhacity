@@ -92,7 +92,7 @@ export function litMaterial(opts, styles = 1, region = null, detail = null, vary
         .replace('#include <color_fragment>', `#include <color_fragment>
 { float dd = texture2D(uDetail, vec2(vWP.x + vWP.z, vWP.y) * 0.5).r * 2.0;
   float fade = 1.0 - smoothstep(60.0, 160.0, length(vWP - cameraPosition));
-  diffuseColor.rgb *= mix(1.0, dd, 0.85 * fade); }`);
+  diffuseColor.rgb *= mix(1.0, dd, 0.5 * fade); }`);
     }
     if (region) {
       // região de detalhe (centro): reboco com grão e manchas, base da parede mais suja (respingo da chuva)

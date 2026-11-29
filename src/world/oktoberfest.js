@@ -30,9 +30,11 @@ export function planOktober(world) {
   const blds = world.buildings.map(b => ({ b, c: cen(b.p), ar: area(b.p) })).filter(o => inCore(o.c[0], o.c[1]));
   const big = blds.filter(o => o.ar >= 550 && o.b.rect).sort((p, q) => q.ar - p.ar);
   const roles = ['festhalle', 'kerb', 'zelt', 'bierplatz', 'essen', 'restaurant'];
-  // Bierplatz = ginásio a oeste (o maior entre os de x mais baixo)
+  // Bierplatz = antigo ginásio (hoje a Bierhalle): o pavilhão de abóbada ao sul da Festhalle, posição lida na ortofoto
+  // de 0,2 m/px (−237, −675); sem ele, o maior a oeste como antes
   const pav = [];
-  const west = big.filter(o => o.c[0] < -255).sort((p, q) => q.ar - p.ar)[0];
+  const GYM = [-237, -675];
+  const west = big.find(o => Math.hypot(o.c[0] - GYM[0], o.c[1] - GYM[1]) < 25) || big.filter(o => o.c[0] < -255).sort((p, q) => q.ar - p.ar)[0];
   const east = big.filter(o => o !== west);
   const order = ['festhalle', 'kerb', 'zelt', 'essen', 'restaurant'];
   east.forEach((o, i) => pav.push({ ...o, role: order[i] || 'restaurant' }));
@@ -100,6 +102,17 @@ function boxUV(w, h, d, tu = 3, tv = 3) {
   for (let f = 0; f < 6; f++) for (let k = 0; k < 4; k++) { const i = f * 4 + k; uv.setXY(i, uv.getX(i) * dims[f][0] / tu, uv.getY(i) * dims[f][1] / tv); }
   return g;
 }
+/** Parede dos pavilhões permanentes (foto de 2004 e ortofoto): reboco creme, faixa de janelas no alto, barra escura embaixo. */
+function hallTex() {
+  return tex(128, 128, (g) => {
+    g.fillStyle = '#ece2c8'; g.fillRect(0, 0, 128, 128);
+    g.fillStyle = '#8a8f86'; g.fillRect(0, 104, 128, 24);                       // barra de base
+    g.fillStyle = '#5d6b78'; for (const x of [10, 74]) g.fillRect(x, 18, 44, 22);   // janelas altas
+    g.fillStyle = 'rgba(255,255,255,.35)'; for (const x of [10, 74]) g.fillRect(x, 18, 44, 5);
+    g.fillStyle = '#d6c9aa'; g.fillRect(0, 44, 128, 3); g.fillRect(0, 0, 128, 3);
+    g.fillStyle = 'rgba(0,0,0,.06)'; for (let i = 0; i < 40; i++) g.fillRect((i * 37) % 128, 50 + (i * 23) % 50, 6, 2);
+  }, true);
+}
 /** Lona drapeada: plano len × wid que cai entre as vigas (bays ao longo do comprimento). */
 function drape(len, wid, bays, sag, bandM = 1.0) {
   const g = new THREE.PlaneGeometry(len, wid, bays * 10, 6); g.rotateX(-PI / 2);
@@ -127,6 +140,7 @@ export function buildOktober(O, world, terrain, root, colliders, updaters) {
     festa: lambert(0xffffff, { map: stripes(['#1b1b1b', '#c4161f', '#f2a81e']), side: THREE.DoubleSide }),
     bayern: lambert(0xffffff, { map: stripes(['#f6f6f2', '#3f8fd8']), side: THREE.DoubleSide }),
     glass: lambert(0x9fc2d6, { transparent: true, opacity: 0.6 }),
+    hall: lambert(0xffffff, { map: hallTex() }), vaultM: lambert(0xaeb5bb, { side: THREE.DoubleSide }),
   };
   const tables = [], umbrellas = { green: [], yellow: [], beige: [] }, bulbs = [], lightPoles = [];
   const label = (t, x, y, z, w = 12, d = 400) => { const s = makeLabel(t, w); s.position.set(x, y, z); s.userData.maxDist = d; root.add(s); };
@@ -149,18 +163,22 @@ export function buildOktober(O, world, terrain, root, colliders, updaters) {
   /* ---------- pavilhões ---------- */
   for (const P of O.pav) {
     const r = rectOf(P.b); if (!r) continue;
-    const y = floorY(r), g = frame(r, y), k = new Kit(), A = r.a, B = r.b, Hh = P.role === 'bierplatz' ? 8 : 7;
+    const y = floorY(r), g = frame(r, y), k = new Kit(), A = r.a, B = r.b, Hh = P.role === 'bierplatz' ? 8 : P.role === 'festhalle' ? 8.5 : 7;
+    // pavilhões permanentes (como estão hoje, fora da festa): paredes de alvenaria e cobertura em abóbada metálica
+    const perm = P.role === 'festhalle' || P.role === 'bierplatz';
     // piso
     k.add(boxUV(2 * A + 2, 1.2, 2 * B + 2, 2, 2), M.concrete, 0, -0.6, 0);
-    const closedEnds = P.role === 'kerb' || P.role === 'bierplatz' || P.role === 'restaurant';
-    const closedSides = P.role === 'bierplatz' || P.role === 'restaurant';
+    const closedEnds = P.role === 'kerb' || perm || P.role === 'restaurant';
+    const closedSides = perm || P.role === 'restaurant';
+    const endM = perm ? M.hall : M.planks;
     const nb = Math.max(2, Math.round((2 * A) / 6.5));
     // pilares
     for (let i = 0; i <= nb; i++) {
       const x = -A + i * (2 * A / nb);
       for (const s of [-1, 1]) {
-        if (P.role === 'zelt') k.add(boxUV(0.5, Hh, 0.5, 0.5, 1), M.silver, x, Hh / 2, s * B);
-        else if (P.role === 'kerb' || P.role === 'bierplatz' || P.role === 'restaurant') k.add(boxUV(0.35, Hh, 0.35, 1, 3), M.planks, x, Hh / 2, s * B);
+        if (perm) k.add(boxUV(0.5, Hh, 0.5, 0.5, 2), M.concrete, x, Hh / 2, s * (B + 0.12));
+        else if (P.role === 'zelt') k.add(boxUV(0.5, Hh, 0.5, 0.5, 1), M.silver, x, Hh / 2, s * B);
+        else if (P.role === 'kerb' || P.role === 'restaurant') k.add(boxUV(0.35, Hh, 0.35, 1, 3), M.planks, x, Hh / 2, s * B);
         else k.add(boxUV(0.55, Hh + 1.5, 0.55, 0.55, 1.1), M.truss, x, (Hh + 1.5) / 2, s * (B + 0.3));
         circ(r, x, s * B, 0.35);
         if (i % 2 === 1 && !closedSides) wreath(k, x, Hh - 1.6, s * (B + 0.75), s > 0 ? 0 : PI);
@@ -169,14 +187,17 @@ export function buildOktober(O, world, terrain, root, colliders, updaters) {
     // vigas de beiral e placas brancas (Festhalle) / tábuas
     for (const s of [-1, 1]) {
       k.add(boxUV(2 * A + 0.6, 0.35, 0.3, 2, 1), M.darkWood, 0, Hh, s * B);
-      if (P.role === 'festhalle' || P.role === 'essen') for (let i = 0; i < nb; i++) k.add(boxUV(2 * A / nb - 1.2, 1.9, 0.12, 3, 3), M.white, -A + (i + 0.5) * (2 * A / nb), Hh - 1.1, s * (B + 0.62));
-      if (closedSides) { k.add(boxUV(2 * A, Hh, 0.2, 3, 3), P.role === 'restaurant' ? M.enx : M.planks, 0, Hh / 2, s * B); rectCol(r, -A, A, s * B - 0.2, s * B + 0.2); }
+      if (P.role === 'essen') for (let i = 0; i < nb; i++) k.add(boxUV(2 * A / nb - 1.2, 1.9, 0.12, 3, 3), M.white, -A + (i + 0.5) * (2 * A / nb), Hh - 1.1, s * (B + 0.62));
+      if (closedSides) { k.add(boxUV(2 * A, Hh, 0.2, perm ? Hh * 0.9 : 3, perm ? Hh : 3), P.role === 'restaurant' ? M.enx : perm ? M.hall : M.planks, 0, Hh / 2, s * B); rectCol(r, -A, A, s * B - 0.2, s * B + 0.2); }
       else if (P.role === 'kerb') k.add(boxUV(2 * A, 1.6, 0.15, 3, 3), M.planks, 0, Hh - 0.8, s * B);
     }
     // telhado
-    if (P.role === 'bierplatz') {
-      const vault = new THREE.CylinderGeometry(B + 0.6, B + 0.6, 2 * A + 1, 28, 1, true, 0, PI); vault.rotateZ(PI / 2); vault.scale(1, 0.5, 1);
-      k.add(vault, lambert(0xa9b0b6, { side: THREE.DoubleSide }), 0, Hh, 0);
+    if (perm) {
+      const vh = P.role === 'festhalle' ? 0.42 : 0.5;   // abóbada (a da Festhalle um pouco mais baixa, como na foto)
+      const vault = new THREE.CylinderGeometry(B + 0.6, B + 0.6, 2 * A + 1, 32, 1, true, 0, PI); vault.rotateZ(PI / 2); vault.scale(1, vh, 1);
+      k.add(vault, M.vaultM, 0, Hh, 0);
+      // tímpanos: meio disco de alvenaria fechando a abóbada nas pontas, com faixa de janelas
+      for (const sx of [-1, 1]) { const cap = new THREE.CircleGeometry(B + 0.5, 32, 0, PI); cap.scale(1, vh, 1); k.add(cap, M.hall, sx * (A + 0.02), Hh, 0, sx * PI / 2); }
     } else {
       const tri = gable(k, 2 * A, 2 * B, Hh + 0.2, P.role === 'kerb' || P.role === 'restaurant' ? B * 0.55 : B * 0.3, P.role === 'restaurant' ? M.tile : lambert(0x8f969c));
       for (const s of [-1, 1]) k.add(tri, closedEnds ? M.planks : M.white, s * A, Hh + 0.2, 0, PI / 2);
@@ -185,13 +206,13 @@ export function buildOktober(O, world, terrain, root, colliders, updaters) {
     if (closedEnds) for (const s of [-1, 1]) {
       const open = s < 0 && P.role !== 'restaurant';
       if (open) { // fachada com abertura central, treliça e floreira
-        for (const z of [-B * 0.62, B * 0.62]) k.add(boxUV(0.2, Hh, B * 0.76, 3, 3), M.planks, s * A, Hh / 2, z);
-        k.add(boxUV(0.2, Hh * 0.35, B * 0.5, 3, 3), M.planks, s * A, Hh * 0.65, 0);
+        for (const z of [-B * 0.62, B * 0.62]) k.add(boxUV(0.2, Hh, B * 0.76, 3, 3), endM, s * A, Hh / 2, z);
+        k.add(boxUV(0.2, Hh * 0.35, B * 0.5, 3, 3), endM, s * A, Hh * 0.65, 0);
         k.add(new THREE.PlaneGeometry(B * 0.6, Hh * 0.6), M.lattice, s * A - 0.15, Hh * 0.3, -B * 0.6, -PI / 2);
         k.add(boxUV(0.6, 0.45, B * 0.6, 1, 1), M.wood, s * A - 0.5, 0.8, B * 0.6);
         for (let f = 0; f < 10; f++) k.add(new THREE.SphereGeometry(0.16, 5, 4), [lambert(0xe2557a), lambert(0xf5a0c0), M.leaf][f % 3], s * A - 0.5, 1.1, B * 0.6 - B * 0.27 + f * B * 0.06);
         rectCol(r, s * A - 0.2, s * A + 0.2, -B, -B * 0.25); rectCol(r, s * A - 0.2, s * A + 0.2, B * 0.25, B);
-      } else { k.add(boxUV(0.2, Hh, 2 * B, 3, 3), M.planks, s * A, Hh / 2, 0); rectCol(r, s * A - 0.2, s * A + 0.2, -B, B); }
+      } else { k.add(boxUV(0.2, Hh, 2 * B, 3, 3), endM, s * A, Hh / 2, 0); rectCol(r, s * A - 0.2, s * A + 0.2, -B, B); }
     }
     // lona listrada por dentro
     if (P.role !== 'bierplatz') {
@@ -221,7 +242,7 @@ export function buildOktober(O, world, terrain, root, colliders, updaters) {
     if (P.role !== 'bierplatz') addTables(r, -A + 4, tablesEnd, -B + 3.5, B - 2.5, y);
     else addTables(r, -A + 5, A - 4, -B + 3, B - 3, y);
     k.build(g);
-    const names = { festhalle: 'Festhalle', kerb: 'Kerb', zelt: 'Oktoberzelt', essen: 'Essenplatz', restaurant: 'Oktober Restaurant', bierplatz: 'Bierplatz' };
+    const names = { festhalle: 'Festhalle', kerb: 'Kerb', zelt: 'Oktoberzelt', essen: 'Essenplatz', restaurant: 'Oktober Restaurant', bierplatz: 'Bierhalle' };
     // placa na fachada
     const sw = Math.min(2 * B * 0.5, 10), sp = new THREE.Mesh(new THREE.PlaneGeometry(sw, sw * 0.25), lambert(0xffffff, { map: sign(names[P.role].toUpperCase()) }));
     sp.position.set(-A - 0.2, Hh + (closedEnds ? 1.2 : -0.6), 0); sp.rotation.y = -PI / 2; g.add(sp);
