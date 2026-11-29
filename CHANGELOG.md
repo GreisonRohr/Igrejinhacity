@@ -3,6 +3,12 @@
 Formato por data; o mais recente em cima. Detalhes técnicos nos commits do branch `ccr-4e60f86c-o43ab6`.
 
 
+## 2026-11-29 — Lote visual 3: VW Voyage, lajes limpas
+- VW Voyage GL 1.8 (CC BY, lael.eugenio) na frota: ~58 mil triângulos, versão estacionada com 5 mil.
+- Lajes sem pontos pretos: a laje tinha UV constante e o mapa normal da telha ficava sem tangente (pixels pretos
+  salpicados em todo telhado plano da cidade); idem nas cumeeiras.
+- Onix e Spin baixados não aproveitados (materiais sem nome, pintura inseparável sem trabalho manual).
+
 ## 2026-11-29 — Altura real dos prédios
 - Altura medida por prédio (Google Open Buildings 2.5D Temporal 2023, CC BY 4.0) em 23 mil dos 30 mil prédios,
   convertida em parede e andares; cadastro da Prefeitura prevalece quando maior. Altura pela sombra da ortofoto foi

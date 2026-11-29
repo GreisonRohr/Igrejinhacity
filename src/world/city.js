@@ -961,7 +961,10 @@ export class City {
     if (roof === 'flat' || !rect) {
       const col = this._realRoof() || pick(FLAT), y = top + 0.05;
       const tris = THREE.ShapeUtils.triangulateShape(p.map(([x, z]) => new THREE.Vector2(x, z)), []);
-      for (const [i, j, k] of tris) ch.roofs.tri([p[i][0], y, p[i][1]], [p[j][0], y, p[j][1]], [p[k][0], y, p[k][1]], [[0.02, 0.6], [0.02, 0.6], [0.02, 0.6]], col, 0, [0, 1, 0]);   // laje: sem telha
+      // laje: UV em escala de 400 m (a telha some, sobra um tom levemente variado); UV constante deixava o mapa normal sem
+      // tangente e a laje salpicada de pontos pretos
+      const U = q => [q[0] / 400, q[1] / 400];
+      for (const [i, j, k] of tris) ch.roofs.tri([p[i][0], y, p[i][1]], [p[j][0], y, p[j][1]], [p[k][0], y, p[k][1]], [U(p[i]), U(p[j]), U(p[k])], col, 0, [0, 1, 0]);
       // platibanda
       for (let i = 0; i < p.length; i++) {
         const a = p[i], b = p[(i + 1) % p.length], out = [-(b[1] - a[1]), 0, b[0] - a[0]];
@@ -1097,7 +1100,7 @@ export class City {
     }
     // cumeeira (telha capa mais escura)
     const rc = col.clone().multiplyScalar(0.78), r0 = P(0, 0, yr - 0.06);
-    if (ridgeHalf > 0.2) ch.roofs.box(r0[0], r0[1], r0[2], ridgeHalf * 2, 0.13, 0.34, ua[0], ua[1], rc, 0.0001);
+    if (ridgeHalf > 0.2) ch.roofs.box(r0[0], r0[1], r0[2], ridgeHalf * 2, 0.13, 0.34, ua[0], ua[1], rc, 0.5);   // UV não constante (mapa normal da telha precisa de tangente)
     // calha + condutor em parte das casas
     if (hash(cz, cx + 5) < 0.65) {
       const gc = hv < 0.6 ? TRIM.gutter : TRIM.white;

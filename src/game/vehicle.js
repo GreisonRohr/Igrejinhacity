@@ -30,6 +30,7 @@ export const REAL_CARS = {
   peugeot_206: { nome: 'Peugeot 206', head: [0.56, 0.72, 1.78], tail: [0.62, 0.86, -1.86] },
   hyundai_hb20: { nome: 'Hyundai HB20', head: [0.58, 0.72, 1.86], tail: [0.62, 0.88, -1.9] },
   fiat_argo: { nome: 'Fiat Argo', head: [0.6, 0.74, 1.9], tail: [0.62, 0.9, -1.94] },
+  vw_voyage: { nome: 'VW Voyage', head: [0.6, 0.62, 2.0], tail: [0.62, 0.74, -2.04] },
 };
 // cores comuns da frota brasileira (branco, prata e preto dominam)
 export const REAL_PAINT = [0xeeeeee, 0xe4e4e2, 0xa7abb0, 0x8e9297, 0x2b2e33, 0x161719, 0x7d1d1d, 0x23406e, 0x5a5f63, 0xc9c2ae];
