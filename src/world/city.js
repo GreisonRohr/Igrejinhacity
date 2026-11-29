@@ -1195,6 +1195,9 @@ export class City {
    *  da Prefeitura; estilo sorteado por lote (muro alto rebocado, muro baixo com grade, muro baixo com pilares); portão
    *  de chapa; divisa lateral de bloco. Faces só onde se vê (2 lados + topo) e na malha das paredes: nenhuma chamada a mais. */
   buildLotWalls(S) {
+    // pontes e cabeceiras: lote cortado pela via elevada não ganha muro (a travessia tem que ficar livre)
+    const br = []; for (const r of this.world.roads) if (r.br) for (let i = 0; i < r.p.length - 1; i++) br.push([r.p[i], r.p[i + 1]]);
+    const nearBridge = (x, z) => br.some(([p, q]) => segDist(x, z, p[0], p[1], q[0], q[1]) < 12);
     const H = this.t, uvP = [[0, 0.1], [1, 0.1], [1, 0.2], [0, 0.2]], up = [0, 1, 0];
     const GATE = [0x2b2e33, 0x3a3f45, 0x5a3d2b, 0xe9e9e6, 0x2f5d3a].map(c => new THREE.Color(c)), FENCE = [new THREE.Color(0x2b2e33), new THREE.Color(0xeeeeea)];
     const BLOCO = new THREE.Color(0xb9b5ab);
@@ -1213,7 +1216,7 @@ export class City {
     let n = 0;
     for (let i = 0; i < S.length; i += 6) {
       const a = [S[i] / 100, S[i + 1] / 100], b = [S[i + 2] / 100, S[i + 3] / 100], type = S[i + 4], seed = S[i + 5] / 1000;
-      if (this.blocked((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0.2)) continue;   // marco ou prédio por cima (planta deslocada)
+      if (this.blocked((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0.2) || nearBridge(a[0], a[1]) || nearBridge(b[0], b[1])) continue;   // marco ou prédio por cima (planta deslocada)
       const ch = this.chunk((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);   // malha própria ("fence"): some além da distância de detalhe, sem sombra
       const style = seed < 0.35 ? 0 : seed < 0.72 ? 1 : 2, col = new THREE.Color(WALLS[Math.floor(seed * 7919) % WALLS.length]).multiplyScalar(0.93);
       if (type !== 2) {   // muro e portão da frente bloqueiam a passagem (divisa fica dentro dos lotes)
