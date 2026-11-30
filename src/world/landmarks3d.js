@@ -290,8 +290,8 @@ export async function buildLandmarks(P, world, terrain, scene, city = null) {
     const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); rg.setIndex(idx); rg.computeVertexNormals();
     // policarbonato bege fosco com nervuras (fotos de abr/2026): deixa passar luz difusa e faz sombra embaixo
     // telhas onduladas translúcidas: a ondulação segue o arco (de um lado ao outro), emendas entre placas a cada 1/3
-    const ribT = tex(64, 64, (c, w, h) => { c.fillStyle = '#e6dac2'; c.fillRect(0, 0, w, h);
-      for (let x = 0; x < w; x += 6) { c.fillStyle = 'rgba(110,92,64,0.22)'; c.fillRect(x, 0, 2, h); c.fillStyle = 'rgba(255,255,255,0.3)'; c.fillRect(x + 3, 0, 1, h); }
+    const ribT = tex(64, 64, (c, w, h) => { c.fillStyle = '#efebe3'; c.fillRect(0, 0, w, h);   // lona/policarbonato quase branco (Street View abr/2026)
+      for (let x = 0; x < w; x += 6) { c.fillStyle = 'rgba(95,80,60,0.26)'; c.fillRect(x, 0, 2, h); c.fillStyle = 'rgba(255,255,255,0.3)'; c.fillRect(x + 3, 0, 1, h); }
       c.fillStyle = 'rgba(90,75,55,0.35)'; c.fillRect(0, 0, w, 1); c.fillStyle = 'rgba(80,70,50,0.12)'; for (let i = 0; i < 6; i++) c.fillRect((i * 23) % w, (i * 37) % h, 9, 5); }, true);
     const uvs = []; for (let i = 0; i <= N; i++) for (let j = 0; j <= cols; j++) uvs.push(i * 3, j * 1.5);
     rg.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));

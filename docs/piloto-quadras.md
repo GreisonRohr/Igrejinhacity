@@ -116,3 +116,8 @@ Resultado na cidade: 15 trechos (Castelo Branco 145 m; avenidas norte e leste co
 acesso de rótula). Fluxo: o build escreve os raios sem medida em `data/canteiros-foto-cand.json`;
 `python3 scripts/build-canteiros-foto.py <o2016.tif> <o2016.tfw>` mede e grava `data/canteiros-foto.json`
 (versionado, derivado); o build seguinte usa as medidas. A imagem original não vai para o jogo.
+
+## Rua Coberta é rua (30/11/2026)
+No Street View (abr/2026) carros e ônibus passam sob a cobertura e há vagas em ângulo do lado da praça: o polígono
+"Rua Coberta" da camada Praças e Espaços de Lazer agora vira asfalto (e não calçadão); as calçadas das lojas, junto às
+quadras, continuam; as vagas em ângulo voltam a ter carros. Cobertura em tom quase branco com nervuras escuras.

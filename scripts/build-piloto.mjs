@@ -411,13 +411,17 @@ for (const r of roads) { if (r.br || !(r.k === 'pedestrian' || (r.k === 'footway
   const { S } = resampleArc(P(r), 2), h = Math.max(1.5, (r.w || 4) / 2);
   for (let k = 0; k < S.length - 1; k++) { const a = S[k], b = S[k + 1]; pedBands.push([[a.x + a.nx * h, a.z + a.nz * h], [b.x + b.nx * h, b.z + b.nz * h], [b.x - b.nx * h, b.z - b.nz * h], [a.x - a.nx * h, a.z - a.nz * h]].map(q => [r2(q[0]), r2(q[1])])); } }
 // espaços de pedestre da Prefeitura (camada Praças e Espaços de Lazer): o que fica sobre o espaço público, e não sobre uma
-// quadra, é calçadão (ex.: Rua Coberta, sobre a Rua Ary Delmar Koppe) — não depende do OSM
+// quadra, é calçadão (praças); a Rua Coberta, sobre a Rua Ary Delmar Koppe, é rua com vagas (Street View) — não depende do OSM
 const espacos = [];
 for (const f of JSON.parse(fs.readFileSync('data/raw/geoigrejinha/pracas_lazer.geojson')).features) for (const pg of f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates) {
   let p = pg[0].map(c => toXZ(c[1], c[0])); if (!p.some(([x, z]) => inBox(x, z))) continue; if (signedArea(p) < 0) p.reverse();
   const xs = p.map(q => q[0]), zs = p.map(q => q[1]); let n = 0, fora = 0;
   for (let x = Math.min(...xs); x <= Math.max(...xs); x += 1) for (let z = Math.min(...zs); z <= Math.max(...zs); z += 1) if (inPoly(x, z, p)) { n++; if (!inAnyBlock(x, z)) fora++; }
-  if (n && fora / n > 0.8) { pedBands.push(p.map(q => [r2(q[0]), r2(q[1])])); espacos.push([f.properties.Nome_1, Math.round(100 * fora / n) + '%']); }
+  if (n && fora / n > 0.8) {
+    // Rua Coberta: no Street View (abr/2026) carros e ônibus passam por baixo da cobertura e há vagas em ângulo — é rua,
+    // não calçadão: o espaço vira asfalto (as calçadas das lojas, junto às quadras, têm prioridade e continuam)
+    const rua = /coberta/i.test(f.properties.Nome_1 || '');
+    (rua ? bands : pedBands).push(p.map(q => [r2(q[0]), r2(q[1])])); espacos.push([(f.properties.Nome_1 || '') + (rua ? ' (rua)' : ''), Math.round(100 * fora / n) + '%']); }
 }
 console.log('faixas de asfalto', bands.length, '| calçadão', pedBands.length, '| espaços de pedestre da Prefeitura:', espacos.map(e => e.join(' ')).join(', ') || '—');
 const sets = [...blocks.map(p => ({ p, c: 3 })), ...medPolys.map(m => ({ p: m.p, c: 2, grass: m.grass })), ...curbPolys.map(p => ({ p, c: 1 })),
