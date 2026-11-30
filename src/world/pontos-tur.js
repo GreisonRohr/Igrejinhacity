@@ -6,7 +6,7 @@
 //  - Casa de Pedra (Stein Haus), Kinder Park (Alles Blau), Morro Alto da Pedra (voo livre): modelos novos.
 // Todos os letreiros e fachadas pintadas usam UM atlas (uma textura, um material): poucas chamadas de desenho.
 import * as THREE from 'three';
-import { Kit, lambert, inPoly } from './landmarks3d.js';
+import { Kit, lambert, inPoly, tex } from './landmarks3d.js';
 import { byId } from '../landmarks.js';
 
 const PI = Math.PI, ROW = 128, ROWS = 16;
@@ -291,6 +291,30 @@ export function buildPontosTur(T, terrain, root, colliders, updaters) {
     // escada de madeira até a porta (foto) e a placa
     k.box(2.2, 0.9, 3, lambert(0x8a6a48), l.x + f.nx * (D / 2 + 1.5) + tx * (-Lg / 2 + 6), y - 0.2, l.z + f.nz * (D / 2 + 1.5) + tz * (-Lg / 2 + 6), ry);
     kit.add(quad(2.4, 0.3, 12), A, l.x + f.nx * (D / 2 + 0.08) + tx * 3.2, y + 3.4, l.z + f.nz * (D / 2 + 0.08) + tz * 3.2, ry);
+    // muro da frente (Street View, mar/2026): à esquerda reboco grafitado com "CASA DE PEDRA", à direita tapume preto com
+    // o desenho da casa e "Steinhaus" em traço branco
+    {
+      const off = D / 2 + 7, Wh = 2.3, wL = 9, wR = 14;
+      const graf = tex(512, 128, (c, w, h) => {
+        c.fillStyle = '#d9d6cc'; c.fillRect(0, 0, w, h);
+        const cols = ['#3a7d44', '#c8402f', '#2f5d9a', '#e0a92a', '#6b3f8a'];
+        for (let i = 0; i < 40; i++) { c.fillStyle = cols[i % 5]; c.globalAlpha = 0.35; c.beginPath(); c.ellipse((i * 97) % w, 20 + (i * 53) % (h - 30), 12 + i % 20, 6 + i % 9, i, 0, 6.3); c.fill(); }
+        c.globalAlpha = 1; c.fillStyle = '#c8402f'; c.font = 'bold 58px Georgia, serif'; c.textBaseline = 'middle'; c.fillText('CASA DE', 150, 42); c.fillText('PEDRA', 170, 96);
+        c.fillStyle = '#ffffff'; c.fillRect(70, 30, 8, 70); c.fillRect(54, 50, 40, 8);   // cruz branca
+      });
+      const black = tex(512, 96, (c, w, h) => {
+        c.fillStyle = '#1d2020'; c.fillRect(0, 0, w, h); c.strokeStyle = '#f2f2f2'; c.lineWidth = 3;
+        c.beginPath(); c.moveTo(150, 72); c.lineTo(150, 30); c.lineTo(175, 14); c.lineTo(230, 14); c.lineTo(255, 30); c.lineTo(255, 72); c.stroke();
+        c.beginPath(); c.arc(185, 52, 14, Math.PI, 0); c.lineTo(199, 72); c.moveTo(171, 52); c.lineTo(171, 72); c.stroke();
+        c.fillStyle = '#f2f2f2'; c.font = '28px "Segoe Script", "Brush Script MT", cursive'; c.textBaseline = 'middle'; c.fillText('Steinhaus', 142, 86);
+      });
+      const at = (a) => [l.x + f.nx * off - tx * a, l.z + f.nz * off - tz * a];   // grafite à esquerda de quem olha da rua
+      const [gx, gz] = at(-Lg / 2 - 2 + wL / 2), [bx, bz] = at(-Lg / 2 - 2 + wL + wR / 2);
+      k.add(new THREE.BoxGeometry(wL, Wh, 0.2), lambert(0xcfcac0), gx, y + Wh / 2 - 0.3, gz, ry); k.add(new THREE.PlaneGeometry(wL, Wh), lambert(0xffffff, { map: graf }), gx + f.nx * 0.11, y + Wh / 2 - 0.3, gz + f.nz * 0.11, ry);
+      k.add(new THREE.BoxGeometry(wR, Wh, 0.2), lambert(0x1d2020), bx, y + Wh / 2 - 0.3, bz, ry); k.add(new THREE.PlaneGeometry(wR, Wh), lambert(0xffffff, { map: black }), bx + f.nx * 0.11, y + Wh / 2 - 0.3, bz + f.nz * 0.11, ry);
+      const W0 = at(-Lg / 2 - 2), W1 = at(-Lg / 2 - 2 + wL + wR);
+      colliders.push({ p: [[W0[0] - f.nx * 0.2, W0[1] - f.nz * 0.2], [W1[0] - f.nx * 0.2, W1[1] - f.nz * 0.2], [W1[0] + f.nx * 0.2, W1[1] + f.nz * 0.2], [W0[0] + f.nx * 0.2, W0[1] + f.nz * 0.2]] });
+    }
     k.build(g); flush();
     const P = (a, bb) => [l.x + tx * a + f.nx * bb, l.z + tz * a + f.nz * bb];
     colliders.push({ p: [P(-Lg / 2, -D / 2), P(Lg / 2, -D / 2), P(Lg / 2, D / 2), P(-Lg / 2, D / 2)] });

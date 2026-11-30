@@ -150,8 +150,8 @@ export async function buildLandmarks(P, world, terrain, scene, city = null) {
     for (const [lx, lz] of [[x0, -W / 2], [x0, W / 2], [fx + L, -W / 2], [fx + L, W / 2]]) { const [wx, wz] = toWorld(o, lx, lz); const h = H(wx, wz); ymax = Math.max(ymax, h); ymin = Math.min(ymin, h); }
     const g = frame(o, ymax + 0.3);
     const k = new Kit();
-    // cores da foto (Wikimedia Commons, "IECLB em Igrejinha"): paredes rosa-creme, frisos mostarda, telha escura
-    const orange = lambert(0xf3dcc6), dark = lambert(0xd6a23f), white = lambert(0xf6efe2), roof = lambert(0x5a3226),
+    // cores como está hoje (Street View, abr/2026): paredes branco-creme, pilastras e frisos rosa-salmão, telha escura
+    const orange = lambert(0xf6eee8), dark = lambert(0xe3a998), white = lambert(0xf6efe2), roof = lambert(0x5a3226),
       glass = lambert(0x3a3f44), wood = lambert(0x4a2e1c), stone = lambert(0xb7ab98), gold = lambert(0xd8b445);
     // embasamento
     k.box(L + 6, 0.3 + (ymax - ymin) + 0.6, W + 2, stone, fx + L / 2 - 1, -(ymax - ymin) - 0.9, 0);
@@ -333,8 +333,9 @@ export async function buildLandmarks(P, world, terrain, scene, city = null) {
     // fachadas que dão para a rua (arestas a menos de 9 m de uma rua)
     const segD = (x, z, a, b) => { const q = segClosest(x, z, a, b); return Math.hypot(q[0] - x, q[1] - z); };
     const street = []; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; let d = 1e9; for (const r of world.roads) for (let j = 0; j < r.p.length - 1; j++) d = Math.min(d, segD(m[0], m[1], r.p[j], r.p[j + 1])); street.push(d < 9 && Math.hypot(b[0] - a[0], b[1] - a[1]) > 3); }
-    const brickT = tex(128, 128, (c) => { c.fillStyle = '#e8dcc0'; c.fillRect(0, 0, 128, 128); for (let y = 0; y < 128; y += 16) for (let x = -32; x < 128; x += 32) { const o = (y / 16) % 2 ? 16 : 0; const l = 236 + ((x * 7 + y * 3) % 19); c.fillStyle = `rgb(${l},${l * 0.9 | 0},${l * 0.66 | 0})`; c.fillRect(x + o + 1, y + 1, 30, 14); } }, true);
-    const brick = lambert(0xffffff, { map: brickT }), wine = lambert(0x8e2228), pinkP = lambert(0xe2aca2), white = lambert(0xf4f4f2), glass = lambert(0x41505e),
+    // reboco salmão (Street View, abr/2026), com manchas leves de tempo
+    const brickT = tex(128, 128, (c) => { c.fillStyle = '#e2a493'; c.fillRect(0, 0, 128, 128); for (let i = 0; i < 160; i++) { const l = (i * 37) % 23 - 11; c.fillStyle = `rgba(${l > 0 ? 255 : 90},${l > 0 ? 230 : 60},${l > 0 ? 220 : 50},0.06)`; c.fillRect((i * 53) % 128, (i * 29) % 128, 6 + i % 9, 3 + i % 5); } }, true);
+    const brick = lambert(0xffffff, { map: brickT }), wine = lambert(0x8e2228), pinkP = lambert(0xc98470), white = lambert(0xf4f4f2), glass = lambert(0x41505e),
       slab = lambert(0xc4b8ad), roofM = lambert(0x8a8a86), red = lambert(0xd9161e), tile = lambert(0xd8c09a), woodT = lambert(0xa0703f);
     const k = new Kit();
     const wall = (a, b, ya, yb, mat, uvScale = 1) => {
@@ -378,17 +379,19 @@ export async function buildLandmarks(P, world, terrain, scene, city = null) {
       const signT = tex(SW, 96, (c, w, h) => {
         c.fillStyle = '#ee1c25'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.textBaseline = 'middle';
         c.font = '900 60px Arial Black, Arial, sans-serif';
-        if (L > 18) {
-          c.textAlign = 'left'; c.fillText('BRAHMA', 30, h / 2 + 3);
-          c.textAlign = 'right'; c.fillText('BRAHMA', w - 30, h / 2 + 3);
-          c.textAlign = 'center'; c.fillText('BAR DO WALDIR', w * 0.56, h / 2 + 3);
-        } else { c.textAlign = 'center'; c.fillText('BAR DO WALDIR', w / 2, h / 2 + 3); }
+        // como no toldo de hoje: BRAHMA grande à esquerda, BAR DO WALDIR à direita
+        c.textAlign = 'center'; c.font = '900 64px Arial Black, Arial, sans-serif'; c.fillText('BRAHMA', w * 0.24, h / 2 + 3);
+        c.font = '900 54px Arial Black, Arial, sans-serif'; c.fillText('BAR DO WALDIR', w * 0.72, h / 2 + 3);
       });
       const sm = new THREE.MeshLambertMaterial({ map: signT, emissive: 0xffffff, emissiveMap: signT, emissiveIntensity: 0.3 });
       updaters.push((dt, s) => { sm.emissiveIntensity = 0.3 + s.night * 0.4; });
       const [fx, fz] = at(L / 2, depth + 0.02); const sign = new THREE.Mesh(new THREE.PlaneGeometry(L, 1.15), sm); sign.position.set(fx, y0 + 2.75, fz); sign.rotation.y = ry; k.extra.push(sign);
       for (let t = 0; t <= L; t += L / Math.max(1, Math.round(L / 6))) { const [x, z] = at(t, depth - 0.1); k.add(new THREE.CylinderGeometry(0.05, 0.05, 2.5, 6), white, x, y0 + 1.25, z); }
       const [tx, tz] = at(L / 2, depth / 2); k.add(new THREE.BoxGeometry(L, 0.06, depth), tile, tx, y0 + 0.02, tz, ry);
+      // barris vermelhos da Brahma enfileirados na beira do toldo (foto)
+      { const bT = tex(128, 64, (c, w, h) => { c.fillStyle = '#d4151d'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = '900 22px Arial Black, Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('BRAHMA', w / 2, h * 0.45); c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(0, 6, w, 3); c.fillRect(0, h - 9, w, 3); }, true);
+        const bM = lambert(0xffffff, { map: bT }), bG = new THREE.CylinderGeometry(0.29, 0.29, 0.88, 12);
+        for (let t = 1.2, n = 0; t < Math.min(L - 1, 9) && n < 9; t += 0.66, n++) { const [x, z] = at(t, depth + 0.35); k.add(bG, bM, x, y0 + 0.44, z, ry + n); } }
       for (let t = 2; t < L - 1.5; t += 2.6) {
         const [x, z] = at(t, 1.7), yy = y0;
         k.add(new THREE.BoxGeometry(0.75, 0.05, 0.75), woodT, x, yy + 0.74, z, ry); k.add(new THREE.CylinderGeometry(0.04, 0.04, 0.72, 5), woodT, x, yy + 0.37, z);
