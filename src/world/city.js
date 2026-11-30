@@ -913,7 +913,8 @@ export class City {
     const floors = Math.max(1, Math.round(h / 3.1));
     // piloto: estilo de janela por prédio (residência: moldura, veneziana, arco; comércio: moldura, de correr, arco)
     const pilot = Math.hypot(cx, cz) < PILOT_R, hs = hash(cx * 1.7, cz * 0.9);
-    const style = sobrado ? 2 : !pilot || kind === 'i' ? 0 : kind === 'c' ? [0, 3, 3, 2, 0][Math.floor(hs * 5)] : [0, 1, 1, 2, 0, 1][Math.floor(hs * 6)];
+    // Street View do centro (abr/2026): prédios modernos de janela retangular; arco só nos sobrados do patrimônio
+    const style = sobrado ? 2 : !pilot || kind === 'i' ? 0 : kind === 'c' ? [0, 3, 3, 0, 3][Math.floor(hs * 5)] : [0, 1, 1, 0, 3, 1][Math.floor(hs * 6)];
     const litS = lit + 2 * style;
     for (let i = 0; i < p.length; i++) {
       const a = p[i], b = p[(i + 1) % p.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
