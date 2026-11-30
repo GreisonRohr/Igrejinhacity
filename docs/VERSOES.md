@@ -115,6 +115,10 @@ indicado e no tag local `etapa-N-*`).
 - Etapa 4 (centro inteiro): https://claude.ai/artifact/4KiPGeX2W93wtJexKqtQUf
 - O link principal continua no Centro 7. Detalhes e rollback: `docs/piloto-quadras.md`.
 
+## Principal — Trânsito com carros reais (30/11/2026, versão 1796066294-5f5b)
+- 22 carros (12 no celular) rodando com os modelos reais pelas rotas do grafo; estacionados com modelo real até 85 m.
+- 14/14 suítes nos dois modos; cidade 726 chamadas / 2540k / 151 MB; estável 719 / 2479k / 136 MB.
+
 ## Principal — Pedestres com avatares realistas (30/11/2026, versão 1796063283-7abc)
 - 10 avatares Ready Player Me do Sketchfab (CC BY 4.0, os mesmos que o Bah City usa; créditos na página e em
   `public/models/avatars/CREDITOS.txt`) nos pedestres perto da câmera, com as animações da Quaternius transferidas.

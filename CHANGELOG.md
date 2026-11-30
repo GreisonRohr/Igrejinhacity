@@ -3,6 +3,11 @@
 Formato por data; o mais recente em cima. Detalhes técnicos nos commits do branch `ccr-4e60f86c-o43ab6`.
 
 
+## 2026-11-30 — Trânsito com carros reais
+- `src/sim/traffic.js`: carros com os modelos reais (HB20, Argo, Voyage, City, 206) em rotas de carro do grafo (mão
+  única respeitada), faixa da direita, até 40 km/h, freiam em curva, mantêm distância e param para jogador e pedestres;
+  renascem perto do jogador. `?semtransito` desliga. Estacionados com modelo real em até 32 carros / 85 m.
+
 ## 2026-11-30 — Pedestres com avatares realistas (padrão Bah City)
 - Estudo do Bah City pelos créditos e capturas: sem copiar nada dele; usados os mesmos tipos de material livre
   (avatares CC BY do Sketchfab). `scripts/convert-avatar.mjs` (ossos limpos, só textura de cor 256 px);
