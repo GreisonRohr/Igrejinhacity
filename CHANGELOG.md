@@ -3,6 +3,12 @@
 Formato por data; o mais recente em cima. Detalhes técnicos nos commits do branch `ccr-4e60f86c-o43ab6`.
 
 
+## 2026-11-30 — Pontos turísticos e centro conferidos no Street View
+- Ferramentas `tools/streetview/` (captura do Street View + câmera do jogo na mesma pose).
+- Igreja Gabriel com as cores de hoje (branco-creme e rosa-salmão); Bar do Waldir com reboco salmão, toldo
+  BRAHMA | BAR DO WALDIR e barris; Casa de Pedra com o muro grafitado e o tapume do Steinhaus.
+- Centro: janela em arco só nos sobrados do patrimônio; grade dos muros majoritariamente branca, como nos bairros.
+
 ## 2026-11-29 — Ruas e bairros pelos lotes da Prefeitura
 - `scripts/build-lotes.mjs`: frente de cada lote (divisa sobre o alinhamento da quadra) e primeiros 6 m das divisas
   laterais, sem os trechos com prédio → `lotes.data.json`; no jogo, muro rebocado alto, muro baixo com grade ou muro

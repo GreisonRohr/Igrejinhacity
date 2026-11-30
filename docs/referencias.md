@@ -64,3 +64,18 @@ canteiro, abrigo de telha com brasão e placas de direção na esquina SW da pra
   abóbada ao sul (−237, −675), dois pavilhões de duas águas a leste, tendas brancas, roda-gigante.
 - Commons "Oktober2004-parque.JPG" (domínio público, 2004): pavilhões de abóbada com paredes creme, pórtico, tendas.
 - Commons "Vila Germânica III.jpg" (CC BY-SA 2.0, 2008): casinhas da Vila Germânica (enxaimel branco, telha cerâmica).
+
+## Street View (abr/2026), visto pelo Claude com autorização do diretor (30/11/2026) — só referência
+Ferramentas em `tools/streetview/` (captura + câmera do jogo na mesma pose). Usado para:
+- Igreja Gabriel: hoje branco-creme com pilastras, frisos e molduras rosa-salmão (o laranja era do inventário de 2009).
+- Bar do Waldir (R. Benjamin Constant 70): 3 pavimentos em reboco salmão, sacadas, toldo vermelho "BRAHMA | BAR DO
+  WALDIR", barris vermelhos da Brahma na calçada.
+- Casa de Pedra / Steinhaus (R. Tristão Monteiro 2789): casarão de pedra com telha cerâmica; na frente, muro grafitado
+  "CASA DE PEDRA" com cruz branca e tapume preto com o desenho da casa e "Steinhaus".
+- Rua Coberta (R. Osvaldo Cruz 561–647): cobertura de lona em arco sobre pilares brancos — o modelo já conferia; sob a
+  cobertura circulam carros e ônibus (no jogo ainda é calçadão — revisar).
+- Centro (Castelo Branco, Dorneles, João Corrêa, Independência): prédios modernos de janela retangular, lojas com
+  fachadas coloridas, casas térreas de telha; arco só nos sobrados antigos.
+- Bairros (R. Tiradentes): muro baixo com grade branca é o mais comum; ruas de paralelepípedo; jardins com palmeiras.
+- Sem imagem de rua: pórtico do parque (o ponto cai em panorama vazio); Prefeitura e Kinder Park caíram em
+  panoramas internos — refazer com ponto na via.

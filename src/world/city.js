@@ -1228,7 +1228,7 @@ export class City {
       if (type === 2) { wall(ch, a, b, 1.7 + (seed * 7 % 1) * 0.3, 0.14, (seed * 17 % 1) < 0.5 ? BLOCO : col); n++; continue; }   // divisa
       if (style === 0) { const h = 1.6 + (seed * 11 % 1) * 0.5; wall(ch, a, b, h, 0.16, col); pillar(ch, a, h, col); pillar(ch, b, h, col); }
       else if (style === 1) {   // muro baixo + grade (montantes a cada 1,5 m e dois corrimãos)
-        const h = 0.5 + (seed * 11 % 1) * 0.35, fc = FENCE[(seed * 23 % 1) < 0.7 ? 0 : 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const h = 0.5 + (seed * 11 % 1) * 0.35, fc = FENCE[(seed * 23 % 1) < 0.35 ? 0 : 1]   /* Street View dos bairros: grade branca é a mais comum */, L = Math.hypot(b[0] - a[0], b[1] - a[1]);
         wall(ch, a, b, h, 0.16, col);
         wall(ch, a, b, 0.05, 0.05, fc, h + 1.05);   // corrimão de cima
         // montantes a cada ~2 m: uma lâmina fina em cruz (2 quads, 4 triângulos) em vez de caixa
