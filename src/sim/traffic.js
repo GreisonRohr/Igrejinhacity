@@ -4,7 +4,7 @@
 // Desenho: 2 malhas instanciadas por modelo (pintura com cor por carro + resto numa malha só) — ~10 chamadas no total.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { REAL_PAINT } from '../game/vehicle.js';
+import { REAL_PAINT, REAL_CARS } from '../game/vehicle.js';
 
 const KMH = 1 / 3.6;
 const avgTex = map => {
@@ -17,6 +17,9 @@ export class Traffic {
   constructor(scene, models, names, nav, groundAt, { count = 24, radius = 260, blockers = () => [] } = {}) {
     this.nav = nav; this.groundAt = groundAt; this.count = count; this.radius = radius; this.blockers = blockers;
     const restMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.2 });
+    // faróis e lanternas: discos com brilho aditivo nos pontos de cada modelo (vehicle.js), acesos à noite
+    this.lightMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+    const disc = (x, y, z, back, col) => { const g = new THREE.CircleGeometry(back ? 0.13 : 0.17, 10); if (back) g.rotateY(Math.PI); g.translate(x, y, z); const c = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < c.length; i += 3) c.set(col, i); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.deleteAttribute('uv'); return g; };
     this.pools = names.map(n => {
       const lod = models[n].getObjectByName('lod1'); if (!lod) return null; lod.updateMatrixWorld(true);
       const rest = []; let paint = null;
@@ -28,16 +31,23 @@ export class Traffic {
         for (const nm of Object.keys(g.attributes)) if (nm !== 'position' && nm !== 'normal') g.deleteAttribute(nm);
         g.setAttribute('color', new THREE.BufferAttribute(col, 3)); rest.push(g.index ? g.toNonIndexed() : g);
       });
-      const ims = [];
+      const ims = [], spec = REAL_CARS[n];
+      if (spec?.head && spec?.tail) {
+        const [hx, hy, hz] = spec.head, [tx, ty, tz] = spec.tail, W = [1.0, 0.92, 0.7], R = [1.0, 0.12, 0.08];
+        const lg = mergeGeometries([disc(hx, hy, hz + 0.02, false, W), disc(-hx, hy, hz + 0.02, false, W), disc(tx, ty, tz - 0.02, true, R), disc(-tx, ty, tz - 0.02, true, R)]);
+        const lm = new THREE.InstancedMesh(lg, this.lightMat, count); lm.userData.light = true; ims.push(lm);
+      }
       if (paint) { paint.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3); ims.push(paint); }
       if (rest.length) ims.push(new THREE.InstancedMesh(mergeGeometries(rest), restMat, count));
-      for (const im of ims) { im.count = 0; im.frustumCulled = false; im.castShadow = im === paint; im.receiveShadow = true; im.userData.dynamic = true; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(im); }
+      for (const im of ims) { im.count = 0; im.frustumCulled = false; im.castShadow = im === paint && !im.userData.light; im.receiveShadow = true; im.userData.dynamic = true; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(im); }
       return { name: n, ims, paint, n: 0 };
     }).filter(Boolean);
     this.cars = [];
     this._m = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._e = new THREE.Euler(); this._v = new THREE.Vector3(); this._s = new THREE.Vector3(1, 1, 1); this._c = new THREE.Color();
     this._seed = 12345;
   }
+  /** n: 0 dia … 1 noite (sky.night) */
+  setNight(n) { this.lightMat.opacity = Math.max(0, Math.min(1, (n - 0.25) / 0.5)); this.night = this.lightMat.opacity > 0.01; }
   _rnd() { this._seed = (this._seed * 16807) % 2147483647; return this._seed / 2147483647; }
 
   /** Rota com a faixa da direita: desloca cada trecho para a direita (mão única: no meio da via). */
@@ -112,6 +122,6 @@ export class Traffic {
       for (const im of P.ims) im.setMatrixAt(k, this._m);
       if (P.paint) P.paint.setColorAt(k, this._c.setHex(c.color));
     }
-    for (const P of this.pools) for (const im of P.ims) { im.count = P.n; im.visible = P.n > 0; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; }
+    for (const P of this.pools) for (const im of P.ims) { im.count = P.n; im.visible = P.n > 0 && (!im.userData.light || this.night); im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; }
   }
 }

@@ -222,12 +222,16 @@ const humans = await loadHumans(BASE).catch(e => { console.warn('personagens rea
 // trocada no menu (Esc / ☰). O modelo "male_casual" do diretor (licença a confirmar) só abre com ?heroi=fbx.
 const SAVE_PERS = 'igrejinha.personagem';
 const savedPers = (() => { try { return localStorage.getItem(SAVE_PERS); } catch { return null; } })();
-let persKey = PERSONAGENS[params.get('personagem')] ? params.get('personagem') : PERSONAGENS[savedPers] ? savedPers : 'm';
+let persKey = PERSONAGENS[params.get('personagem')] ? params.get('personagem') : PERSONAGENS[savedPers] || /^av:/.test(savedPers || '') ? savedPers : 'm';
 const heroes = {};
 let hero = null;
 const _UP = new THREE.Vector3(0, 1, 0);
 function setHero(key) {
   if (!humans) return;
+  if (key.startsWith('av:')) {   // avatar realista: carrega na primeira vez (assíncrono), depois troca na hora
+    if (!heroes[key]) { heroes[key] = 'carregando'; humans.makeFromGLB(BASE + 'models/avatars/' + key.slice(3) + '.glb', MAP_RPM, { height: 1.76 }).then(h => { heroes[key] = h; if (persKey === key) { persKey = null; setHero(key); } }).catch(() => { delete heroes[key]; }); persKey = key; return; }
+    if (heroes[key] === 'carregando') { persKey = key; return; }
+  }
   const h = heroes[key] ||= humans.make(PERSONAGENS[key].look);
   if (h === hero) return;
   const m = player.mesh;
@@ -565,6 +569,7 @@ function frame(now) {
     if (forest) forest.update(camera.position.x, camera.position.z);
     landmarks.cull(camera.position.x, camera.position.z, Q.buildDist * 0.45);
     city.setNight(sky.night);
+    traffic?.setNight(sky.night);
     for (const s of labels) s.visible = s.position.distanceTo(camera.position) < s.userData.maxDist;
   }
 

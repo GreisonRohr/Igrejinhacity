@@ -117,3 +117,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #bMenu{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:14px;width:46px;height:46px;font:900 20px Rubik;color:#fff;cursor:pointer;z-index:3}
 .touch #bMenu{left:auto;right:12px;bottom:auto;top:256px}
 @media (max-width:520px){.cs-stage{height:clamp(260px,44vh,360px)}.cs-info b{font-size:17px}.cs-info small{display:none}}
+
+.cs-avs{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.cs-avs b{width:100%;opacity:.85;font-weight:700}
+.cs-av{font:700 13px Rubik,sans-serif;padding:6px 12px;border-radius:16px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:inherit;cursor:pointer}
+.cs-av.on{background:var(--beer);color:#1a1a1a;border-color:var(--beer)}

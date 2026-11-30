@@ -6,6 +6,10 @@ import * as THREE from 'three';
 import { PERSONAGENS } from '../player/costumes.js';
 
 const KEYS = ['m', 'f'];
+// avatares realistas (Ready Player Me no Sketchfab, CC BY 4.0 — public/models/avatars): chave "av:<arquivo>"
+export const AVATAR_NOMES = [['3d_male', 'Pedro'], ['avatar_full_body_ready_player_me_pmarian', 'Marcos'], ['avatar_fullbody_ready_player_me', 'Diego'],
+  ['indian_male_metaverse_avatar_in_formal_d', 'Rafael'], ['3d_person', 'Bruno'], ['girl_avatar_ready_player_me', 'Júlia'], ['school_style_girl_avatar', 'Camila'],
+  ['avatar_full_body_female_ready_player_me', 'Larissa'], ['office_lady_character', 'Fernanda'], ['kenzie_ready_player_me_avatar', 'Bianca']];
 
 export class CharSelect {
   /** humans: fábrica de pessoas; onChange(key): chamado ao escolher. */
@@ -16,8 +20,11 @@ export class CharSelect {
       <div class="cs-stage"><canvas></canvas>
         ${KEYS.map(k => `<div class="cs-card" data-k="${k}"><div class="cs-hit"></div><div class="cs-info"><b>${PERSONAGENS[k].nome}</b><small>${PERSONAGENS[k].desc}</small>
           <button type="button" class="cs-pick">Escolher personagem</button></div></div>`).join('')}
-      </div><p class="cs-hint">Arraste para girar · traje da Oktoberfest de Igrejinha</p>`;
+      </div><p class="cs-hint">Arraste para girar · traje da Oktoberfest de Igrejinha</p>
+      <div class="cs-avs"><b>Ou um morador de Igrejinha (avatar realista):</b>
+        ${AVATAR_NOMES.map(([f, n]) => `<button type="button" class="cs-av" data-k="av:${f}">${n}</button>`).join('')}</div>`;
     this.canvas = el.querySelector('canvas');
+    for (const b of el.querySelectorAll('.cs-av')) b.addEventListener('click', () => this.pick(b.dataset.k));
     for (const card of el.querySelectorAll('.cs-card')) {
       const k = card.dataset.k;
       card.querySelector('.cs-pick').addEventListener('click', e => { e.stopPropagation(); this.pick(k); });
@@ -29,8 +36,9 @@ export class CharSelect {
     this.rot = { m: -0.35, f: 0.35 }; this.spin = { m: 0.25, f: 0.25 };
     this._mark();
   }
-  pick(k) { if (!PERSONAGENS[k]) return; this.sel = k; this._mark(); this.onChange(k); }
-  _mark() { for (const c of this.el.querySelectorAll('.cs-card')) { const on = c.dataset.k === this.sel; c.classList.toggle('on', on); c.querySelector('.cs-pick').textContent = on ? '✓ Escolhido' : 'Escolher personagem'; } }
+  pick(k) { if (!PERSONAGENS[k] && !k.startsWith('av:')) return; this.sel = k; this._mark(); this.onChange(k); }
+  _mark() { for (const b of this.el.querySelectorAll('.cs-av')) b.classList.toggle('on', b.dataset.k === this.sel);
+    for (const c of this.el.querySelectorAll('.cs-card')) { const on = c.dataset.k === this.sel; c.classList.toggle('on', on); c.querySelector('.cs-pick').textContent = on ? '✓ Escolhido' : 'Escolher personagem'; } }
 
   /** Mostra dentro de `parent` e começa a desenhar. */
   mount(parent) {
