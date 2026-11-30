@@ -199,7 +199,9 @@ export class City {
     const places = (this.world.places || []).filter(q => inCentro(q.x, q.z, 10));
     this._shopsC = [...LOJAS_FOTOS.map(l => ({ ...l, k: 'loja' })), ...places.filter(q => /loja|banco|farmacia|mercado|restaurante|bar|cafe/.test(q.k) && q.n && q.n.length < 26)];
     this._heritage = places.filter(q => q.k === 'patrimonio' && !/pra[cç]a/i.test(q.n));
-    this.signs = signAtlas(['PICCADILLY', ...this._shopsC.map(q => q.n.toUpperCase().replace(' %', ''))]);
+    const FS = Object.values(this.world.fachadas || {}).filter(f => f.sign);   // letreiros das fichas primeiro (o atlas tem 63 faixas)
+    this.signs = signAtlas(['PICCADILLY', ...FS.map(f => f.sign), ...this._shopsC.map(q => q.n.toUpperCase().replace(' %', ''))], Object.fromEntries(FS.filter(f => f.signC).map(f => [f.sign, f.signC])));
+    this.fachadas = this.world.fachadas || null;
     this.signMat = new THREE.MeshLambertMaterial({ map: this.signs.tex, emissive: 0xffffff, emissiveMap: this.signs.tex, emissiveIntensity: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     // centro: lajota de concreto cinza em placas (como nas fotos da praça e do entorno)
     this.walkCMat = realSurface(new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }), 'lajota', 1.2, 1.8, { normal: 1.0 });
@@ -856,15 +858,18 @@ export class City {
         const [cx, cz, ux, uz, hu, hv] = b.rect, U = [ux, uz], V = [-uz, ux];
         rect = hu >= hv ? { cx, cz, a: hu, b: hv, ua: U, ub: V } : { cx, cz, a: hv, b: hu, ua: V, ub: U };
       } else rect = asRect(p);
-      const k = b.kind || 'house';
+      // ficha da fachada real (Street View, public/data/fachadas.json): andares, tipo, telhado, cor, loja, letreiro
+      const F = this.fachadas?.[wi] || null; this._fach = F;
+      const k = F?.kind || b.kind || 'house';
       const ind = /industrial|warehouse|shed/.test(k), com = /commercial|retail|office|apartments|school|church/.test(k);
       let roof = !rect ? 'flat' : ind ? 'shed' : com ? 'flat' : rect.a * rect.b * 4 > 520 ? 'flat' : 'gable';
       // formato lido na imagem aérea (scripts/build-roofshape.py): 1 laje, 2 duas águas, 3 quatro águas
       const rs = rect && this.roofShapes ? this.roofShapes[wi] : 0;
       if (rs === 1) roof = 'flat'; else if (rs === 2 && !ind) roof = 'gable'; else if (rs === 3 && !ind) roof = 'hip';
+      if (F?.roof && rect) roof = F.roof;
       this._roofReal = this.roofColors && this.roofColors[wi] >= 0 ? this.roofColors[wi] : -1;   // cor da foto aérea
-      this.addBuilding(p, b.h, roof, ind ? 'i' : com ? 'c' : k === 'annex' ? 'a' : 'h', rect, i++);
-      this._roofReal = -1;
+      this.addBuilding(p, F?.lv ? F.lv * 3.1 + 0.3 : b.h, roof, ind ? 'i' : com ? 'c' : k === 'annex' ? 'a' : 'h', rect, i++);
+      this._roofReal = -1; this._fach = null;
     }
     for (const [x, z, , w, d, r, h, k] of this.world.gen) {
       const c = Math.cos(r), s = Math.sin(r);
@@ -909,13 +914,14 @@ export class City {
     const sobrado = centro && kind !== 'i' && this._heritage?.some(q => Math.abs(q.x - cx) < 14 && Math.abs(q.z - cz) < 14 && Math.hypot(q.x - cx, q.z - cz) < 14);
     let wall = kind === 'i' ? pick(IND_WALLS) : kind === 'c' ? pick(COM_WALLS) : pick(WALLS);
     if (sobrado) wall = SOBRADO_CORES[Math.floor(hash(cx * 3.1, cz * 1.3) * SOBRADO_CORES.length)];
+    const FA = this._fach; if (FA?.wall) wall = new THREE.Color(FA.wall);
     const lit = kind === 'a' ? 0 : rand() < (kind === 'i' ? 0.15 : 0.6) ? 1 : 0;
     const floors = Math.max(1, Math.round(h / 3.1));
     // piloto: estilo de janela por prédio (residência: moldura, veneziana, arco; comércio: moldura, de correr, arco)
     const pilot = Math.hypot(cx, cz) < PILOT_R, hs = hash(cx * 1.7, cz * 0.9);
     // Street View do centro (abr/2026): prédios modernos de janela retangular; arco só nos sobrados do patrimônio
     const style = sobrado ? 2 : !pilot || kind === 'i' ? 0 : kind === 'c' ? [0, 3, 3, 0, 3][Math.floor(hs * 5)] : [0, 1, 1, 0, 3, 1][Math.floor(hs * 6)];
-    const litS = lit + 2 * style;
+    const litS = lit + 2 * (FA?.win ?? style);
     for (let i = 0; i < p.length; i++) {
       const a = p[i], b = p[(i + 1) % p.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
       const out = [-(b[1] - a[1]), 0, b[0] - a[0]];   // polígono com área negativa → normal à esquerda é para fora
@@ -949,13 +955,14 @@ export class City {
         const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
         let street = false; for (let k = 2; k <= 6 && !street; k += 2) street = this.surfOffset(mx + ox * k, mz + oz * k) > 0;
         if (!street) continue;
-        const hv = hash(mx, mz), tint = new THREE.Color(0xffffff).lerp(new THREE.Color(SHOP_TINTS[Math.floor(hv * SHOP_TINTS.length)]), 0.55), bays = Math.max(1, Math.round(len / 5));
+        if (FA && FA.shop === false) continue;   // ficha: sem loja no térreo (casa, prédio residencial)
+        const hv = hash(mx, mz), tint = FA?.shopC ? new THREE.Color(FA.shopC) : new THREE.Color(0xffffff).lerp(new THREE.Color(SHOP_TINTS[Math.floor(hv * SHOP_TINTS.length)]), 0.55), bays = Math.max(1, Math.round(len / 5));
         const o2 = 0.04, P0 = [a[0] + ox * o2, floor, a[1] + oz * o2], P1 = [b[0] + ox * o2, floor, b[1] + oz * o2];
         ch.shops.quad(P0, P1, [P1[0], floor + 3.0, P1[2]], [P0[0], floor + 3.0, P0[2]], [[0, 0], [bays, 0], [bays, 1], [0, 1]], tint, 1, [ox, 0, oz]);
         // toldo/marquise sobre a calçada (1,2 m), na cor da loja; por baixo, cinza
         if (centro) this._signAndBalconies(ch, a, b, len, ox, oz, floor, top, h, kind, mx, mz, hv, sobrado);
-        if (hv < 0.75) {
-          const aw = new THREE.Color(SHOP_TINTS[Math.floor(hash(mz, mx) * SHOP_TINTS.length)]).multiplyScalar(0.85), y0 = floor + 3.05, y1 = floor + 2.75, d = 1.2;
+        if (FA ? !!FA.awning : hv < 0.75) {
+          const aw = FA?.awning ? new THREE.Color(FA.awning) : new THREE.Color(SHOP_TINTS[Math.floor(hash(mz, mx) * SHOP_TINTS.length)]).multiplyScalar(0.85), y0 = floor + 3.05, y1 = floor + 2.75, d = FA?.awning ? 1.4 : 1.2;
           const Q = (q, k, y) => [q[0] + ox * k, y, q[1] + oz * k];
           ch.walls.quad(Q(a, 0.05, y0), Q(b, 0.05, y0), Q(b, d, y1), Q(a, d, y1), [[0, 0.1], [1, 0.1], [1, 0.2], [0, 0.2]], aw, 0, [ox * 0.3, 1, oz * 0.3]);
           ch.walls.quad(Q(a, 0.05, y0 - 0.02), Q(b, 0.05, y0 - 0.02), Q(b, d, y1 - 0.02), Q(a, d, y1 - 0.02), [[0, 0.1], [1, 0.1], [1, 0.2], [0, 0.2]], C.concreteDark, 0, [0, -1, 0]);
@@ -1066,21 +1073,27 @@ export class City {
   /** Centro: letreiro legível acima da loja (nome real do cadastro a até 25 m, senão tipo de comércio) e sacadas. */
   _signAndBalconies(ch, a, b, len, ox, oz, floor, top, h, kind, mx, mz, hv, sobrado) {
     const S = this.signs; if (!S) return;
-    const real = this._shopsC.filter(q => Math.hypot(q.x - mx, q.z - mz) < 25 && !this._usedSign?.has(q)).sort((p1, p2) => Math.hypot(p1.x - mx, p1.z - mz) - Math.hypot(p2.x - mx, p2.z - mz))[0];
-    let txt; if (real) { (this._usedSign ||= new Set()).add(real); txt = real.n.toUpperCase().replace(' %', ''); } else txt = S.pick(hash(mx * 0.7, mz * 1.3));
-    const inf = S.info.get(txt);
+    const FA = this._fach;
+    const real = FA ? null : this._shopsC.filter(q => Math.hypot(q.x - mx, q.z - mz) < 25 && !this._usedSign?.has(q)).sort((p1, p2) => Math.hypot(p1.x - mx, p1.z - mz) - Math.hypot(p2.x - mx, p2.z - mz))[0];
+    let txt; if (FA) txt = FA.sign || null; else if (real) { (this._usedSign ||= new Set()).add(real); txt = real.n.toUpperCase().replace(' %', ''); } else txt = S.pick(hash(mx * 0.7, mz * 1.3));
+    const inf = txt ? S.info.get(txt) : null;
     if (inf) {
       const sh = 0.95, sw = Math.min(len - 0.4, sh * inf.aspect * 1.2), ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len;
       const cxs = (a[0] + b[0]) / 2 + ux * (hash(mz, mx * 2) - 0.5) * Math.max(0, len - sw - 1), czs = (a[1] + b[1]) / 2 + uz * (hash(mz, mx * 2) - 0.5) * Math.max(0, len - sw - 1);
       const y0 = floor + 3.14, y1 = y0 + sh, o = 0.1;
       const P = (s, y) => [cxs + ux * s * sw / 2 + ox * o, y, czs + uz * s * sw / 2 + oz * o];
       ch.signs.quad(P(-1, y0), P(1, y0), P(1, y1), P(-1, y1), [[0, inf.v0], [inf.u1, inf.v0], [inf.u1, inf.v1], [0, inf.v1]], C.plain, 0, [ox, 0, oz]);
+      if (FA?.band && FA.signC) {   // faixa na cor da marca por toda a fachada (Street View), o nome centrado por cima
+        const bc = new THREE.Color(FA.signC[0]), m = 0.15, yb0 = y0 - 0.12, yb1 = y1 + 0.12, ob = o - 0.03;
+        const Bq = (q, y) => [q[0] + ox * ob, y, q[1] + oz * ob], A2 = [a[0] + ux * m, a[1] + uz * m], B2 = [b[0] - ux * m, b[1] - uz * m];
+        ch.walls.quad(Bq(A2, yb0), Bq(B2, yb0), Bq(B2, yb1), Bq(A2, yb1), [[0, 0.1], [1, 0.1], [1, 0.2], [0, 0.2]], bc, 0, [ox, 0, oz]);
+      }
       // caixa do letreiro (espessura) na cor escura, para não parecer adesivo
       ch.walls.quad([cxs - ux * sw / 2, y0 - 0.04, czs - uz * sw / 2], [cxs + ux * sw / 2, y0 - 0.04, czs + uz * sw / 2], P(1, y0 - 0.04), P(-1, y0 - 0.04), [[0, 0.1], [1, 0.1], [1, 0.2], [0, 0.2]], C.concreteDark, 0, [0, -1, 0]);
     }
     // sacadas: prédios de 3+ andares (residenciais e comerciais), do 2º andar para cima, em parte das baias
     const floors = Math.max(1, Math.round(h / 3.1));
-    if (floors < 3 || sobrado || len < 5) return;
+    if (floors < 3 || sobrado || len < 5 || (FA && !FA.balc)) return;
     const nb = Math.max(1, Math.floor(len / 4.2)), ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len, glass = hash(mx + 3, mz) < 0.5;
     const slab = C.concrete, rail = glass ? new THREE.Color(0x9fb4bf) : new THREE.Color(0x3a3d42);
     for (let f = 1; f < floors; f++) for (let k = 0; k < nb; k++) {

@@ -106,6 +106,8 @@ if (geoX) world.buildings.forEach((b, i) => {
     b.hMed = 1;
   }
 });
+// fichas das fachadas reais do centro (Street View abr/2026, public/data/fachadas.json): índice do prédio → aparência
+world.fachadas = await fetch(BASE + 'data/fachadas.json').then(r => (r.ok ? r.json() : null)).then(j => j?.predios || null).catch(() => null);
 if (geoX) for (const p of geoX.places) world.places.push(p);
 if (turismo) for (const p of turismo.places) world.places.push(p);
 const nav = new NavGraph(navData);                     // grafo de ruas e calçadas (src/nav/graph.js)

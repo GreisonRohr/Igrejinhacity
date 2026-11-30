@@ -21,13 +21,14 @@ export const LOJAS_FOTOS = [
 const COR_FIXA = Object.fromEntries(LOJAS_FOTOS.map(l => [l.n, l.cor]));
 
 /** Atlas de letreiros: uma faixa de 64 px por letreiro; devolve { tex, get(texto, i) → {v0, v1, u1, aspect} }. */
-export function signAtlas(extra = []) {
+export function signAtlas(extra = [], cores = {}) {
   const textos = [...new Set([...extra, ...TIPOS])].slice(0, 63);
   const W = 1024, RH = 64, c = document.createElement('canvas'); c.width = W; c.height = RH * textos.length;
   const g = c.getContext('2d'), info = new Map();
   textos.forEach((t, i) => {
     let [bg, fg] = CORES[i % CORES.length], font = FONTES[(i * 7) % FONTES.length];
     if (COR_FIXA[t]) [bg, fg] = COR_FIXA[t];
+    if (cores[t]) [bg, fg] = cores[t];   // cores da ficha da fachada (Street View)
     if (t === 'PICCADILLY') { bg = '#ecebe6'; fg = '#6d7175'; font = '700 44px Georgia, serif'; }   // letras cinza na parede clara (foto)
     g.font = font; const tw = Math.min(W - 40, g.measureText(t).width), w = Math.min(W, Math.max(tw + 48, 220)), y = i * RH;
     g.fillStyle = bg; g.fillRect(0, y + 2, w, RH - 4);

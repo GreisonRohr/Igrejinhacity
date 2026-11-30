@@ -1,0 +1,285 @@
+{
+"fonte": "Google Street View abr/2026, observado pelo Claude com autorização do diretor (só referência visual: nenhuma imagem é usada no jogo)",
+"predios": {
+"293": {
+"lv": 2,
+"kind": "house",
+"roof": "gable",
+"wall": "#eeebe4",
+"shop": false,
+"win": 0,
+"obs": "R. João Corrêa: sobrado branco com sacada e garagem"
+},
+"301": {
+"lv": 2,
+"kind": "commercial",
+"wall": "#e3e5e6",
+"win": 0,
+"sign": null,
+"awning": null,
+"obs": "R. João Corrêa: sobrado cinza-claro, comércio pequeno"
+},
+"305": {
+"lv": 2,
+"kind": "commercial",
+"wall": "#f3f3f1",
+"win": 3,
+"shopC": "#f4f4f4",
+"sign": "LOJAS BENOIT",
+"signC": [
+"#d71920",
+"#ffffff"
+],
+"awning": null,
+"obs": "Av. Castelo Branco: loja de eletro, faixa vermelha, vitrine",
+"band": true
+},
+"307": {
+"lv": 2,
+"kind": "commercial",
+"wall": "#f1f2f4",
+"win": 0,
+"shopC": "#f4f4f4",
+"sign": "LOJAS COLOMBO",
+"signC": [
+"#1d3f9e",
+"#ffffff"
+],
+"awning": null,
+"obs": "Av. Castelo Branco: loja larga, letreiro azul contínuo",
+"band": true
+},
+"37": {
+"lv": 2,
+"kind": "commercial",
+"wall": "#d8d8d4",
+"win": 3,
+"sign": "HOOD",
+"signC": [
+"#3fb8a8",
+"#e5487a"
+],
+"awning": null,
+"obs": "Av. Castelo Branco: sobrado cinza, sacada, loja de roupa"
+},
+"40": {
+"lv": 1,
+"kind": "commercial",
+"roof": "hip",
+"wall": "#c4673d",
+"win": 1,
+"shopC": "#c4673d",
+"sign": "GRAN FINALE",
+"signC": [
+"#f3ece0",
+"#b5532d"
+],
+"awning": null,
+"obs": "Av. Castelo Branco: casinha térrea laranja de telhado de 4 águas (cookies)"
+},
+"1582": {
+"lv": 2,
+"kind": "commercial",
+"wall": "#f0efea",
+"win": 0,
+"shopC": "#6b3a2a",
+"sign": "CASA DE CARNES",
+"signC": [
+"#3a2a22",
+"#f2e2c0"
+],
+"awning": "#6b4a3a",
+"obs": "R. Gen. Ernesto Dorneles: prédio branco de 2 pav. (Escola de Música), térreo marrom Levi/Casa de Carnes"
+},
+"1752": {
+"lv": 1,
+"kind": "house",
+"roof": "gable",
+"wall": "#7f8183",
+"shop": false,
+"win": 0,
+"obs": "R. João Corrêa: casa térrea cinza (escritório)"
+},
+"1755": {
+"lv": 1,
+"kind": "commercial",
+"roof": "gable",
+"wall": "#2d4cab",
+"win": 0,
+"shopC": "#2d4cab",
+"sign": "AMIGO",
+"signC": [
+"#2d4cab",
+"#ffffff"
+],
+"awning": null,
+"obs": "R. João Corrêa: casa enxaimel/eclética azul com frisos turquesa (loja Amigo)"
+},
+"639": {
+"lv": 2,
+"kind": "commercial",
+"wall": "#d6d8da",
+"win": 3,
+"shopC": "#86b6dd",
+"sign": null,
+"awning": null,
+"obs": "R. João Corrêa: loja com vitrine e torre azul"
+},
+"643": {
+"lv": 2,
+"kind": "commercial",
+"roof": "gable",
+"wall": "#efe2c6",
+"win": 1,
+"sign": "TRILEGAL",
+"signC": [
+"#7cc242",
+"#14331a"
+],
+"band": true,
+"awning": null,
+"obs": "R. Gen. Ernesto Dorneles: sobrado creme com janelas de madeira, Trilegal/Bazar no térreo"
+},
+"644": {
+"lv": 1,
+"kind": "house",
+"roof": "gable",
+"wall": "#de7a42",
+"shop": false,
+"win": 0,
+"obs": "R. João Corrêa: casa térrea laranja com grade na janela"
+},
+"645": {
+"lv": 2,
+"kind": "commercial",
+"roof": "gable",
+"wall": "#efe2c6",
+"win": 1,
+"sign": "MARLA EBERT",
+"signC": [
+"#ecc9e6",
+"#6d4a7a"
+],
+"band": true,
+"awning": null,
+"obs": "R. Gen. Ernesto Dorneles: mesmo sobrado creme do Trilegal, imobiliária no térreo"
+},
+"646": {
+"lv": 1,
+"kind": "industrial",
+"roof": "shed",
+"wall": "#d7dada",
+"shop": false,
+"win": 0,
+"obs": "R. João Corrêa: quadra coberta com tela e muro com portão vermelho"
+},
+"647": {
+"lv": 2,
+"kind": "commercial",
+"wall": "#f5f5f4",
+"win": 0,
+"shopC": "#f2f2f2",
+"sign": "PANVEL",
+"signC": [
+"#1f2f8f",
+"#ffffff"
+],
+"band": true,
+"awning": null,
+"obs": "R. Oswaldo Cruz: Panvel, pavilhão branco comprido com faixa azul no alto"
+},
+"648": {
+"lv": 2,
+"kind": "commercial",
+"wall": "#a7abae",
+"win": 0,
+"shopC": "#4a4c4e",
+"sign": "NELSON LEUCK",
+"signC": [
+"#a7abae",
+"#1a1a1a"
+],
+"awning": null,
+"obs": "R. Oswaldo Cruz: oficina mecânica cinza de 2 pav. (Nelson Leuck & Cia)"
+},
+"649": {
+"lv": 1,
+"kind": "commercial",
+"roof": "hip",
+"wall": "#8f9395",
+"win": 3,
+"sign": null,
+"awning": null,
+"obs": "R. Oswaldo Cruz: casa térrea cinza de telha e prédio escuro moderno ao lado"
+},
+"650": {
+"lv": 3,
+"kind": "commercial",
+"roof": "gable",
+"wall": "#7b4b2f",
+"win": 1,
+"shopC": "#e2622a",
+"sign": "O KUCHEN PADARIA",
+"signC": [
+"#efe6d2",
+"#7a3e1e"
+],
+"awning": "#6e4228",
+"obs": "R. Gen. Ernesto Dorneles: chalé de madeira de 3 pav., padaria laranja no térreo"
+},
+"651": {
+"lv": 1,
+"kind": "commercial",
+"wall": "#cfd0ce",
+"win": 3,
+"shopC": "#e4e4e2",
+"sign": "BICHO DA SEDA",
+"signC": [
+"#8a8d8f",
+"#ffffff"
+],
+"awning": null,
+"obs": "R. Gen. Ernesto Dorneles: galeria térrea cinza (Galeria Werres, Bicho da Seda), base de pedra"
+},
+"652": {
+"lv": 2,
+"kind": "commercial",
+"wall": "#2060c6",
+"win": 3,
+"shopC": "#2060c6",
+"sign": "ACADEMIA",
+"signC": [
+"#123f8a",
+"#ffffff"
+],
+"band": true,
+"awning": null,
+"obs": "R. Gen. Ernesto Dorneles: academia azul com estacionamento ao lado"
+},
+"656": {
+"lv": 2,
+"kind": "commercial",
+"wall": "#5f6367",
+"win": 3,
+"shopC": "#e9e9e7",
+"sign": null,
+"awning": null,
+"obs": "Av. Castelo Branco: prédio comercial cinza-escuro de 2 pav., vitrines"
+},
+"658": {
+"lv": 3,
+"kind": "commercial",
+"wall": "#f1ede6",
+"win": 1,
+"shopC": "#b5523a",
+"sign": "IGREJINHA IMÓVEIS",
+"signC": [
+"#d0161f",
+"#ffffff"
+],
+"band": true,
+"awning": null,
+"obs": "R. Gen. Ernesto Dorneles: prédio branco de 3 pav., térreo de tijolo, imobiliária vermelha"
+}
+}
+}
