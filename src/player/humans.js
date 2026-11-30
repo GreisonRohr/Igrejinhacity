@@ -292,6 +292,8 @@ export async function loadHumans(base) {
           o.castShadow = false; o.receiveShadow = true; o.frustumCulled = false;
         });
         const box = new THREE.Box3().setFromObject(obj), h = box.max.y - box.min.y, height = it.height || (it.female ? 1.65 : 1.76);
+        // a pele é animada na GPU: depois do envio, a cópia dos vértices na memória do JS não serve mais (≈ 0,6 MB por avatar)
+        obj.traverse(o => { if (!o.isMesh) return; const g = o.geometry; for (const k in g.attributes) g.attributes[k].onUpload(function () { this.array = null; }); if (g.index) g.index.onUpload(function () { this.array = null; }); });
         obj.scale.multiplyScalar(height / h); obj.position.y = -box.min.y * height / h;
         bases.push({ ...it, obj });
       } catch (e) { console.warn('avatar', it.url, e.message); }

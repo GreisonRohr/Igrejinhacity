@@ -549,7 +549,7 @@ Pedestrians.prototype.useHumans = function (humans, scene, { male = 6, female = 
 /** Troca o grupo de pessoas realistas pelos avatares (fábrica de humans.avatarFactory), sem parar o jogo. */
 Pedestrians.prototype.useAvatars = function (factory, scene, { male = 5, female = 5 } = {}) {
   const R = this.real; if (!R || !factory) return;
-  for (const pool of Object.values(R.pools)) for (const h of pool) { if (h.agent) h.agent.human = null; h.agent = null; h.root.visible = false; if (h.blob) h.blob.visible = false; }
+  for (const pool of Object.values(R.pools)) for (const h of pool) { if (h.agent) h.agent.human = null; h.agent = null; h.root.removeFromParent(); h.blob?.removeFromParent(); h.mixer?.stopAllAction(); }   // libera o grupo antigo
   const fem = factory.bases.map((b, i) => [b, i]).filter(([b]) => b.female).map(([, i]) => i), masc = factory.bases.map((b, i) => [b, i]).filter(([b]) => !b.female).map(([, i]) => i);
   const pools = { m: [], f: [] };
   for (const [sex, n, idx] of [['m', male, masc], ['f', female, fem]]) for (let i = 0; i < n && idx.length; i++) {
