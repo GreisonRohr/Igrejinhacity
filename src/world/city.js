@@ -96,23 +96,37 @@ function asphaltTexture() {
 }
 /** Fachada de loja (térreo): letreiro claro (tingido pela cor do vértice), vidro, porta e beiral; 1 baia = 5 m. */
 function shopTextures() {
-  const mk = (draw) => { const c = document.createElement('canvas'); c.width = 128; c.height = 64; draw(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  // loja aberta, como no Street View do centro (abr/2026): vitrine de vidro com o interior à mostra (luz do teto, prateleiras,
+  // mercadoria colorida) e porta de vidro com caixilho de alumínio; nada de porta de enrolar fechada de dia
+  const W = 256, H = 128;
+  const mk = (draw) => { const c = document.createElement('canvas'); c.width = W; c.height = H; draw(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  const PROD = ['#c0392b', '#2e86c1', '#f1c40f', '#27ae60', '#8e44ad', '#e67e22', '#ecf0f1', '#34495e', '#e84393', '#16a085'];
+  let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  const interior = (g, x0, y0, w, h, lit) => {   // o que se vê pelo vidro
+    const gr = g.createLinearGradient(0, y0, 0, y0 + h);
+    gr.addColorStop(0, lit ? '#fff4d6' : '#9aa7ad'); gr.addColorStop(0.18, lit ? '#f0d9a8' : '#59666e'); gr.addColorStop(1, lit ? '#8b6a43' : '#2b3338');
+    g.fillStyle = gr; g.fillRect(x0, y0, w, h);
+    g.fillStyle = lit ? '#fffdf2' : '#dfe6ea'; for (let x = x0 + 6; x < x0 + w - 10; x += 22) g.fillRect(x, y0 + 3, 14, 2);   // luminárias
+    for (const sy of [0.42, 0.68]) {   // prateleiras com mercadoria
+      const y = y0 + h * sy; g.fillStyle = lit ? 'rgba(60,40,20,.8)' : 'rgba(25,30,34,.85)'; g.fillRect(x0 + 3, y, w - 6, 2);
+      for (let x = x0 + 5; x < x0 + w - 8; x += 5 + Math.floor(rnd() * 5)) { const ph = 4 + Math.floor(rnd() * 8); g.fillStyle = PROD[Math.floor(rnd() * PROD.length)]; g.globalAlpha = lit ? 1 : 0.75; g.fillRect(x, y - ph, 3 + Math.floor(rnd() * 3), ph); }
+      g.globalAlpha = 1;
+    }
+    g.fillStyle = lit ? 'rgba(120,80,40,.7)' : 'rgba(30,34,38,.8)'; g.fillRect(x0 + w * 0.15, y0 + h * 0.8, w * 0.35, h * 0.2);   // balcão
+  };
+  const front = (g, lit) => {
+    // vitrine (esquerda) e porta (direita), caixilho de alumínio, reflexo do céu no vidro de dia
+    interior(g, 10, 36, 150, 88, lit); interior(g, 176, 36, 66, 92, lit);
+    g.fillStyle = lit ? '#000' : '#c9ccce'; for (const [x, y, w, h] of [[8, 34, 154, 3], [8, 34, 3, 92], [159, 34, 3, 92], [84, 34, 2, 92], [174, 34, 70, 3], [174, 34, 3, 94], [241, 34, 3, 94], [208, 34, 2, 94], [8, 122, 154, 4]]) g.fillRect(x, y, w, h);
+    if (!lit) { g.fillStyle = 'rgba(255,255,255,0.16)'; g.beginPath(); g.moveTo(20, 122); g.lineTo(60, 37); g.lineTo(76, 37); g.lineTo(36, 122); g.fill(); g.beginPath(); g.moveTo(186, 126); g.lineTo(210, 37); g.lineTo(218, 37); g.lineTo(194, 126); g.fill(); }
+  };
   const map = mk(g => {
-    g.fillStyle = '#e9e6df'; g.fillRect(0, 0, 128, 64);
-    g.fillStyle = '#ffffff'; g.fillRect(4, 3, 120, 13);                                   // letreiro (cor da loja)
-    g.fillStyle = 'rgba(0,0,0,0.55)'; for (let i = 0; i < 7; i++) g.fillRect(14 + i * 14, 7, 9, 5);   // letras
-    g.fillStyle = '#2c3a44'; g.fillRect(6, 20, 74, 40); g.fillStyle = '#5d7686'; g.fillRect(6, 20, 74, 10);   // vitrine
-    g.fillStyle = '#d8d4cc'; g.fillRect(42, 20, 3, 40);
-    g.fillStyle = '#3a3f44'; g.fillRect(88, 22, 30, 42); g.fillStyle = '#6b7580'; for (let y = 24; y < 64; y += 4) g.fillRect(89, y, 28, 1);   // porta de enrolar
-    g.fillStyle = 'rgba(255,255,255,0.08)'; g.beginPath(); g.moveTo(10, 60); g.lineTo(30, 20); g.lineTo(38, 20); g.lineTo(18, 60); g.fill();
+    g.fillStyle = '#e9e6df'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#ffffff'; g.fillRect(8, 6, 240, 24);                                   // letreiro (cor da loja)
+    g.fillStyle = 'rgba(0,0,0,0.5)'; for (let i = 0; i < 9; i++) g.fillRect(30 + i * 22, 14, 14, 9);   // letras
+    front(g, false);
   });
-  const emissive = mk(g => { g.fillStyle = '#000'; g.fillRect(0, 0, 128, 64); g.fillStyle = '#fff2d0'; g.fillRect(4, 3, 120, 13);
-    // vitrine acesa: luz do teto (mais clara em cima), prateleiras e mercadoria em silhueta, montante no meio
-    const gr = g.createLinearGradient(0, 20, 0, 60); gr.addColorStop(0, '#fff0c8'); gr.addColorStop(0.5, '#e8b878'); gr.addColorStop(1, '#8a6038');
-    g.fillStyle = gr; g.fillRect(6, 20, 74, 40);
-    g.fillStyle = 'rgba(40,24,12,0.75)'; for (const y of [33, 45]) g.fillRect(6, y, 74, 2);
-    for (let i = 0; i < 16; i++) { const x = 8 + ((i * 37) % 70), y = i % 2 ? 37 : 49; g.fillRect(x, y - 3 - (i % 3), 3 + (i % 3), 3 + (i % 3)); }
-    g.fillStyle = '#000'; g.fillRect(42, 20, 3, 40); });
+  const emissive = mk(g => { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff2d0'; g.fillRect(8, 6, 240, 24); front(g, true); });
   return { map, emissive };
 }
 /** Degradê da sombra de contato (oclusão ambiente "assada" no chão junto às paredes). */
