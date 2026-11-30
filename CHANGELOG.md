@@ -3,6 +3,11 @@
 Formato por data; o mais recente em cima. Detalhes técnicos nos commits do branch `ccr-4e60f86c-o43ab6`.
 
 
+## 2026-11-30 — Fachadas reais em torno da Praça Dona Luísa
+- Ficha por prédio (`public/data/fachadas.json`, índice do prédio → andares, tipo, telhado, cor da parede, janela, cor da
+  loja, letreiro e cores, faixa da marca, toldo, sacadas), lida pela cidade na montagem; 49 prédios das ruas da praça
+  conferidos um a um no Street View (abr/2026). Faixa colorida da marca por toda a fachada (opção `band`).
+
 ## 2026-11-30 — Pontos turísticos e centro conferidos no Street View
 - Ferramentas `tools/streetview/` (captura do Street View + câmera do jogo na mesma pose).
 - Igreja Gabriel com as cores de hoje (branco-creme e rosa-salmão); Bar do Waldir com reboco salmão, toldo

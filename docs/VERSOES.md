@@ -115,6 +115,11 @@ indicado e no tag local `etapa-N-*`).
 - Etapa 4 (centro inteiro): https://claude.ai/artifact/4KiPGeX2W93wtJexKqtQUf
 - O link principal continua no Centro 7. Detalhes e rollback: `docs/piloto-quadras.md`.
 
+## Principal — Fachadas reais em torno da praça (30/11/2026, versão 1796055315-6ae2)
+- 49 prédios da Castelo Branco, João Corrêa, Dorneles, Oswaldo Cruz e Rua Coberta com ficha própria
+  (`public/data/fachadas.json`): andares, telhado, cor, loja, letreiro, faixa da marca e toldo vistos no Street View.
+- 14/14 suítes nos dois modos; cidade 708 chamadas / 2304k / 149 MB; estável 701 / 2240k / 132 MB.
+
 ## Principal — Street View: pontos turísticos e centro (30/11/2026, versão 1796052718-f87d)
 - Igreja Gabriel, Bar do Waldir e Casa de Pedra como estão hoje; centro sem arcos genéricos; grades brancas.
 - 14/14 suítes nos dois modos; cidade 708 chamadas / 2304k / 149 MB; estável 701 / 2245k / 132 MB.
