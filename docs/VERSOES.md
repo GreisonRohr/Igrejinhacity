@@ -115,6 +115,10 @@ indicado e no tag local `etapa-N-*`).
 - Etapa 4 (centro inteiro): https://claude.ai/artifact/4KiPGeX2W93wtJexKqtQUf
 - O link principal continua no Centro 7. Detalhes e rollback: `docs/piloto-quadras.md`.
 
+## Principal — Rua Coberta como rua (30/11/2026, versão 1796057966-f264)
+- Asfalto e vagas em ângulo sob a cobertura (Street View), calçadas das lojas mantidas; cobertura quase branca.
+- 14/14 suítes nos dois modos; cidade 711 chamadas / 2300k / 149 MB; estável 701 / 2240k / 132 MB.
+
 ## Principal — Fachadas reais em torno da praça (30/11/2026, versão 1796055315-6ae2)
 - 49 prédios da Castelo Branco, João Corrêa, Dorneles, Oswaldo Cruz e Rua Coberta com ficha própria
   (`public/data/fachadas.json`): andares, telhado, cor, loja, letreiro, faixa da marca e toldo vistos no Street View.

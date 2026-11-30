@@ -3,6 +3,10 @@
 Formato por data; o mais recente em cima. Detalhes técnicos nos commits do branch `ccr-4e60f86c-o43ab6`.
 
 
+## 2026-11-30 — Rua Coberta como rua
+- O espaço da Rua Coberta (camada da Prefeitura) virou asfalto com as vagas em ângulo, como no Street View; cobertura
+  em tom quase branco com nervuras escuras.
+
 ## 2026-11-30 — Fachadas reais em torno da Praça Dona Luísa
 - Ficha por prédio (`public/data/fachadas.json`, índice do prédio → andares, tipo, telhado, cor da parede, janela, cor da
   loja, letreiro e cores, faixa da marca, toldo, sacadas), lida pela cidade na montagem; 49 prédios das ruas da praça
