@@ -3,6 +3,13 @@
 Formato por data; o mais recente em cima. Detalhes técnicos nos commits do branch `ccr-4e60f86c-o43ab6`.
 
 
+## 2026-11-30 — Pedestres com avatares realistas (padrão Bah City)
+- Estudo do Bah City pelos créditos e capturas: sem copiar nada dele; usados os mesmos tipos de material livre
+  (avatares CC BY do Sketchfab). `scripts/convert-avatar.mjs` (ossos limpos, só textura de cor 256 px);
+  `humans.avatarFactory` (lê cada avatar uma vez, transfere as animações uma vez, clones dividem tudo, vértices
+  liberados após o envio à GPU); carga em segundo plano (≈ 4 s no navegador de teste), troca do grupo de pedestres
+  realistas sem parar o jogo.
+
 ## 2026-11-30 — Rua Coberta como rua
 - O espaço da Rua Coberta (camada da Prefeitura) virou asfalto com as vagas em ângulo, como no Street View; cobertura
   em tom quase branco com nervuras escuras.

@@ -115,6 +115,12 @@ indicado e no tag local `etapa-N-*`).
 - Etapa 4 (centro inteiro): https://claude.ai/artifact/4KiPGeX2W93wtJexKqtQUf
 - O link principal continua no Centro 7. Detalhes e rollback: `docs/piloto-quadras.md`.
 
+## Principal — Pedestres com avatares realistas (30/11/2026, versão 1796063283-7abc)
+- 10 avatares Ready Player Me do Sketchfab (CC BY 4.0, os mesmos que o Bah City usa; créditos na página e em
+  `public/models/avatars/CREDITOS.txt`) nos pedestres perto da câmera, com as animações da Quaternius transferidas.
+  Os de licença não comercial (NC) ficaram de fora. Protagonista com avatar: `?avatar=3d_male` (teste).
+- 14/14 suítes nos dois modos; cidade 711 chamadas / 2300k / 149 MB; estável 701 / 2240k / 134 MB.
+
 ## Principal — Rua Coberta como rua (30/11/2026, versão 1796057966-f264)
 - Asfalto e vagas em ângulo sob a cobertura (Street View), calçadas das lojas mantidas; cobertura quase branca.
 - 14/14 suítes nos dois modos; cidade 711 chamadas / 2300k / 149 MB; estável 701 / 2240k / 132 MB.
