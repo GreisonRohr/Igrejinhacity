@@ -123,7 +123,6 @@ function shopTextures() {
   const map = mk(g => {
     g.fillStyle = '#e9e6df'; g.fillRect(0, 0, W, H);
     g.fillStyle = '#ffffff'; g.fillRect(8, 6, 240, 24);                                   // letreiro (cor da loja)
-    g.fillStyle = 'rgba(0,0,0,0.5)'; for (let i = 0; i < 9; i++) g.fillRect(30 + i * 22, 14, 14, 9);   // letras
     front(g, false);
   });
   const emissive = mk(g => { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff2d0'; g.fillRect(8, 6, 240, 24); front(g, true); });
