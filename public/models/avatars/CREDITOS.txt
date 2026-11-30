@@ -1,0 +1,24 @@
+Avatares 3D do Igrejinha City (pedestres perto da câmera). Modelos publicados no Sketchfab sob CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/), feitos com Ready Player Me; adaptados por scripts/convert-avatar.mjs
+(nomes de osso, só a textura de cor em WebP 256 px, malha soldada/simplificada). Animações: Quaternius (CC0), transferidas.
+
+3d_person.glb — "3D person" por leandroluca404
+    https://sketchfab.com/3d-models/3d-person-798ed33384a640779139afad49e02294  (CC Attribution)
+3d_male.glb — "3d Male" por sakshamm
+    https://sketchfab.com/3d-models/3d-male-860ddc5a5a064acfafe6c862a05282c3  (CC Attribution)
+girl_avatar_ready_player_me.glb — "Girl Avatar - Ready Player Me" por Li cam
+    https://sketchfab.com/3d-models/girl-avatar-ready-player-me-087b7514d9d54bc689b2ca220f7e74f7  (CC Attribution)
+school_style_girl_avatar.glb — "School Style - Girl Avatar" por Li cam
+    https://sketchfab.com/3d-models/school-style-girl-avatar-3ac43cddb6bd4039a68143cb72d07731  (CC Attribution)
+avatar_full_body_ready_player_me_pmarian.glb — "Avatar Full body - Ready Player Me - pmariano" por Patricio Mariano
+    https://sketchfab.com/3d-models/avatar-full-body-ready-player-me-pmariano-a9c1f5d2cd7c4ca3bb46272998d3e451  (CC Attribution)
+avatar_full_body_female_ready_player_me.glb — "avatar-full-body-female-ready-player-me" por yhomi
+    https://sketchfab.com/3d-models/avatar-full-body-female-ready-player-me-50ad36d3409c4cea804a3f583e3b3acf  (CC Attribution)
+avatar_fullbody_ready_player_me.glb — "Avatar Fullbody - Ready Player Me" por Emiliusvgs
+    https://sketchfab.com/3d-models/avatar-fullbody-ready-player-me-68839614ac7947a2998148892e2a0c4c  (CC Attribution)
+indian_male_metaverse_avatar_in_formal_d.glb — "Indian male metaverse avatar in formal Dress" por Aashutosh Dabhade
+    https://sketchfab.com/3d-models/indian-male-metaverse-avatar-in-formal-dress-6601baa7ba42442799df5b848400ec69  (CC Attribution)
+office_lady_character.glb — "Office lady Character" por Aashutosh Dabhade
+    https://sketchfab.com/3d-models/office-lady-character-3500e52341194c94b51b73edd260c662  (CC Attribution)
+kenzie_ready_player_me_avatar.glb — "Kenzie ready player me avatar" por K3nzie
+    https://sketchfab.com/3d-models/kenzie-ready-player-me-avatar-3c026db1453644eba3f60afc885998e7  (CC Attribution)

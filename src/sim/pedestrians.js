@@ -546,6 +546,19 @@ Pedestrians.prototype.useHumans = function (humans, scene, { male = 6, female = 
     scene.add(h.root); this.real.pools[sex].push(h);
   }
 };
+/** Troca o grupo de pessoas realistas pelos avatares (fábrica de humans.avatarFactory), sem parar o jogo. */
+Pedestrians.prototype.useAvatars = function (factory, scene, { male = 5, female = 5 } = {}) {
+  const R = this.real; if (!R || !factory) return;
+  for (const pool of Object.values(R.pools)) for (const h of pool) { if (h.agent) h.agent.human = null; h.agent = null; h.root.visible = false; if (h.blob) h.blob.visible = false; }
+  const fem = factory.bases.map((b, i) => [b, i]).filter(([b]) => b.female).map(([, i]) => i), masc = factory.bases.map((b, i) => [b, i]).filter(([b]) => !b.female).map(([, i]) => i);
+  const pools = { m: [], f: [] };
+  for (const [sex, n, idx] of [['m', male, masc], ['f', female, fem]]) for (let i = 0; i < n && idx.length; i++) {
+    const h = factory.make(idx[i % idx.length]); h.root.visible = false; h.agent = null; h.idx = i; h.acc = 0;
+    h.blob = new THREE.Mesh(this.crowd.blob.geometry, this.crowd.blob.material); h.blob.renderOrder = 1; h.blob.visible = false; scene.add(h.blob);
+    scene.add(h.root); pools[sex].push(h);
+  }
+  R.pools = pools;
+};
 Pedestrians.prototype._realNear = function (a, dist, P, alpha, dt) {
   const R = this.real; if (!R) return false;
   if (dist > R.radius && !(a.human && dist < R.radius + 6)) { if (a.human) { a.human.agent = null; a.human.root.visible = false; a.human.blob.visible = false; a.human = null; } return false; }

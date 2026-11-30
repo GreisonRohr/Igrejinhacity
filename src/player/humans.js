@@ -255,7 +255,69 @@ export async function loadHumans(base) {
     person.play = function (dt, s) { playClips(this, dt, s); };
     return person;
   }
-  return { make, makeFromFBX, heights: H };
+  /** Avatar GLB de outro esqueleto (Ready Player Me, CC BY — public/models/avatars): mesma interface de make(). */
+  async function makeFromGLB(url, map, { height = 1.75 } = {}) {
+    const gl = await new GLTFLoader().parseAsync(await modelBytes(url), dirOf(url)), obj = gl.scene;
+    obj.traverse(o => {
+      if (!o.isMesh) return;
+      const old = o.material;
+      if (old.map) { old.map.colorSpace = THREE.SRGBColorSpace; old.map.anisotropy = 4; }
+      o.material = new THREE.MeshStandardMaterial({ map: old.map, color: old.color, roughness: Math.max(0.55, old.roughness ?? 0.8), metalness: 0, transparent: old.transparent, alphaTest: old.alphaTest || (old.transparent ? 0.3 : 0), side: old.side });
+      o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+    });
+    const box = new THREE.Box3().setFromObject(obj), h = box.max.y - box.min.y;
+    const root = new THREE.Group(); root.add(obj); obj.scale.multiplyScalar(height / h); obj.position.y = -box.min.y * height / h;
+    const src = anims.scene; src.updateMatrixWorld(true); root.updateMatrixWorld(true);
+    const rt = retargetClips(src, Object.values(clips), obj, map);
+    const bones = {}; obj.traverse(o => { if (o.isBone) bones[o.name] = o; });
+    bones.head ||= bones.Head; bones.spine ||= bones.Spine1;
+    const mixer = new THREE.AnimationMixer(obj), actions = setupActions(mixer, rt);
+    const person = { root, mixer, actions, bones, current: 'Idle_Loop', phase: 0, play: null };
+    person.play = function (dt, s) { playClips(this, dt, s); };
+    return person;
+  }
+  /** Fábrica de avatares (vários GLB do mesmo esqueleto RPM): cada arquivo é lido uma vez, as animações são transferidas
+   *  uma vez só (o esqueleto é o mesmo) e cada pessoa é um clone que divide geometria, texturas e clipes. */
+  async function avatarFactory(list, map, yieldFn = () => new Promise(r => setTimeout(r, 0))) {
+    const bases = [];
+    const T0 = performance.now();
+    for (const it of list) {
+      try {
+        const t1 = performance.now(), gl = await new GLTFLoader().parseAsync(await modelBytes(it.url), dirOf(it.url)), obj = gl.scene; if (window.__avLog) console.log('avatar lido', it.url.split('/').pop(), Math.round(performance.now() - t1));
+        obj.traverse(o => {
+          if (!o.isMesh) return; const old = o.material;
+          if (/Teeth/i.test(old.name || o.name)) { o.visible = false; return; }   // dentes: dentro da boca, só custam desenho
+          if (old.map) { old.map.colorSpace = THREE.SRGBColorSpace; old.map.anisotropy = 2; }
+          o.material = new THREE.MeshStandardMaterial({ map: old.map, color: old.color, roughness: Math.max(0.55, old.roughness ?? 0.8), metalness: 0, transparent: old.transparent, alphaTest: old.alphaTest || (old.transparent ? 0.3 : 0), side: old.side });
+          o.castShadow = false; o.receiveShadow = true; o.frustumCulled = false;
+        });
+        const box = new THREE.Box3().setFromObject(obj), h = box.max.y - box.min.y, height = it.height || (it.female ? 1.65 : 1.76);
+        obj.scale.multiplyScalar(height / h); obj.position.y = -box.min.y * height / h;
+        bases.push({ ...it, obj });
+      } catch (e) { console.warn('avatar', it.url, e.message); }
+      await yieldFn();
+    }
+    if (!bases.length) return null;
+    const src = anims.scene; src.updateMatrixWorld(true); const probe = new THREE.Group(); probe.add(bases[0].obj); probe.updateMatrixWorld(true);
+    const t2 = performance.now();
+    const rt = retargetClips(src, Object.values(clips), bases[0].obj, map); probe.remove(bases[0].obj);
+    if (window.__avLog) console.log('avatares: leitura', Math.round(t2 - T0), 'transferência', Math.round(performance.now() - t2));
+    await yieldFn();
+    return {
+      bases,
+      make(i) {
+        const B = bases[i % bases.length], obj = cloneSkinned(B.obj), root = new THREE.Group(); root.add(obj);
+        const bones = {}; obj.traverse(o => { if (o.isBone) bones[o.name] = o; });
+        bones.head ||= bones.Head;
+        let body = null, n = 0; obj.traverse(o => { if (o.isSkinnedMesh && o.visible && o.geometry.attributes.position.count > n) { n = o.geometry.attributes.position.count; body = o; } });
+        const mixer = new THREE.AnimationMixer(obj), actions = setupActions(mixer, rt);
+        const person = { root, mixer, actions, bones, body, female: !!B.female, current: 'Idle_Loop', phase: 0, avatar: true, dress() { return this; } };
+        person.play = function (dt, s) { playClips(this, dt, s); };
+        return person;
+      },
+    };
+  }
+  return { make, makeFromFBX, makeFromGLB, avatarFactory, heights: H };
 }
 
 const LOCO = ['Walk_Loop', 'Walk_Formal_Loop', 'Jog_Fwd_Loop', 'Sprint_Loop'];

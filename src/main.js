@@ -31,7 +31,7 @@ import { ParkedLOD } from './game/parkedlod.js';
 import { buildForest } from './world/forest.js';
 import { loadHumans } from './player/humans.js';
 import { PERSONAGENS } from './player/costumes.js';
-import { MAP_MALE_CASUAL } from './player/retarget.js';
+import { MAP_MALE_CASUAL, MAP_RPM } from './player/retarget.js';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -236,7 +236,11 @@ function setHero(key) {
   h.root.traverse(o => { if (o.isMesh) { o.castShadow = o.isSkinnedMesh ? o.geometry.attributes.position.count > 3000 : true; o.frustumCulled = false; } });   // sombra: corpo e traje
   hero = h; persKey = key; window.__hero = h;
 }
-if (humans && params.get('heroi') === 'fbx') {
+if (humans && params.get('avatar')) {
+  // avatar Ready Player Me (CC BY) no protagonista: ?avatar=3d_male (public/models/avatars)
+  hero = await humans.makeFromGLB(BASE + 'models/avatars/' + params.get('avatar') + '.glb', MAP_RPM, { height: 1.76 }).catch(e => { console.warn('avatar:', e.message); return null; });
+  if (hero) { for (const c of [...player.mesh.children]) c.visible = false; player.mesh.add(hero.root); window.__hero = hero; }
+} else if (humans && params.get('heroi') === 'fbx') {
   hero = await humans.makeFromFBX(BASE + 'models/hero/male_casual.fbx', MAP_MALE_CASUAL, { height: 1.80 }).catch(e => { console.warn('protagonista:', e.message); return null; });
   if (hero) { for (const c of [...player.mesh.children]) c.visible = false; player.mesh.add(hero.root); window.__hero = hero; }
 } else setHero(persKey);
@@ -318,6 +322,16 @@ if (geoX && geoX.censo) {
 }
 peds.prefill(player.x, player.z);
 if (humans) peds.useHumans(humans, scene, isTouch ? { male: 4, female: 4, radius: 24 } : { male: 5, female: 5, radius: 28 });
+// avatares realistas (Ready Player Me no Sketchfab, CC BY 4.0 — public/models/avatars/CREDITOS.txt): carregados depois
+// que o jogo abre, em segundo plano; até lá ficam as pessoas da Quaternius
+const AVATARES = [['3d_male'], ['avatar_full_body_ready_player_me_pmarian'], ['avatar_fullbody_ready_player_me'], ['indian_male_metaverse_avatar_in_formal_d'], ['3d_person'],
+  ['girl_avatar_ready_player_me', 1], ['school_style_girl_avatar', 1], ['avatar_full_body_female_ready_player_me', 1], ['office_lady_character', 1], ['kenzie_ready_player_me_avatar', 1]];
+if (humans && !params.has('semavatar')) setTimeout(async () => {
+  const t0 = performance.now(); window.__avLog = DEBUG || params.has('autostart');
+  const f = await humans.avatarFactory(AVATARES.map(([n, fem]) => ({ url: BASE + 'models/avatars/' + n + '.glb', female: !!fem })), MAP_RPM).catch(e => { console.warn('avatares:', e.message); return null; });
+  if (f) { peds.useAvatars(f, scene, isTouch ? { male: 4, female: 4 } : { male: 5, female: 5 }); window.__avatares = f.bases.length; }
+  console.log('avatares:', f ? f.bases.length : 0, Math.round(performance.now() - t0) + ' ms');
+}, 1500);
 peds.toast = line => { if (toastT <= 0) toast('', '“' + line + '”', 2.5); };
 interact.add((px, pz) => {
   const a = peds.nearestTalker(px, pz); if (!a) return null;

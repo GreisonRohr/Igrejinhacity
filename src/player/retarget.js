@@ -84,3 +84,12 @@ export const MAP_SECRETARY = {
   clavicle_r: 'shoulderR', upperarm_r: 'upper_armR', lowerarm_r: 'forearmR', hand_r: 'handR',
   thigh_l: 'thighL', calf_l: 'shinL', foot_l: 'footL', ball_l: 'toeL', thigh_r: 'thighR', calf_r: 'shinR', foot_r: 'footR', ball_r: 'toeR',
 };
+
+/** Avatares Ready Player Me (esqueleto Mixamo; nomes já limpos por scripts/convert-avatar.mjs). */
+export const MAP_RPM = {
+  pelvis: 'Hips', spine_01: 'Spine', spine_02: 'Spine1', spine_03: 'Spine2', neck_01: 'Neck', Head: 'Head',
+  clavicle_l: 'LeftShoulder', upperarm_l: 'LeftArm', lowerarm_l: 'LeftForeArm', hand_l: 'LeftHand',
+  clavicle_r: 'RightShoulder', upperarm_r: 'RightArm', lowerarm_r: 'RightForeArm', hand_r: 'RightHand',
+  thigh_l: 'LeftUpLeg', calf_l: 'LeftLeg', foot_l: 'LeftFoot', ball_l: 'LeftToeBase',
+  thigh_r: 'RightUpLeg', calf_r: 'RightLeg', foot_r: 'RightFoot', ball_r: 'RightToeBase',
+};
