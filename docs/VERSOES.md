@@ -115,6 +115,11 @@ indicado e no tag local `etapa-N-*`).
 - Etapa 4 (centro inteiro): https://claude.ai/artifact/4KiPGeX2W93wtJexKqtQUf
 - O link principal continua no Centro 7. Detalhes e rollback: `docs/piloto-quadras.md`.
 
+## Principal — S10, faróis, avatares na escolha, vitrines (30/11/2026, versão 1796070272-92b8)
+- Chevrolet S10 (CC BY, Luquita); faróis e lanternas do trânsito acesos à noite; 10 avatares na escolha de
+  personagem; lojas abertas com vitrine e porta de vidro (interior iluminado à noite).
+- 14/14 suítes nos dois modos; cidade 732 chamadas / 2526k / 155 MB (no limite); estável 725 / 2455k / 137 MB.
+
 ## Principal — Trânsito com carros reais (30/11/2026, versão 1796066294-5f5b)
 - 22 carros (12 no celular) rodando com os modelos reais pelas rotas do grafo; estacionados com modelo real até 85 m.
 - 14/14 suítes nos dois modos; cidade 726 chamadas / 2540k / 151 MB; estável 719 / 2479k / 136 MB.

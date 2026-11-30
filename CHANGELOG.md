@@ -3,6 +3,12 @@
 Formato por data; o mais recente em cima. Detalhes técnicos nos commits do branch `ccr-4e60f86c-o43ab6`.
 
 
+## 2026-11-30 — Mais do padrão Bah City
+- Chevrolet S10 (Sketchfab CC BY, Luquita, também usada pelo Bah City); faróis/lanternas no trânsito à noite;
+  avatares na tela de escolha (Pedro, Marcos, Diego, Rafael, Bruno, Júlia, Camila, Larissa, Fernanda, Bianca);
+  vitrines de vidro com interior no lugar das portas de enrolar. Saveiro, Kombi, caminhão e ônibus ficaram para
+  depois (materiais sem nome / 6 rodas).
+
 ## 2026-11-30 — Trânsito com carros reais
 - `src/sim/traffic.js`: carros com os modelos reais (HB20, Argo, Voyage, City, 206) em rotas de carro do grafo (mão
   única respeitada), faixa da direita, até 40 km/h, freiam em curva, mantêm distância e param para jogador e pedestres;
