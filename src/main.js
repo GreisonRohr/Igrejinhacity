@@ -28,6 +28,7 @@ import { BigMap } from './ui/bigmap.js';
 import { CharSelect } from './ui/charselect.js';
 import { Vehicle, CAR_TYPES, loadRealCars } from './game/vehicle.js';
 import { ParkedLOD } from './game/parkedlod.js';
+import { Traffic } from './sim/traffic.js';
 import { buildForest } from './world/forest.js';
 import { loadHumans } from './player/humans.js';
 import { PERSONAGENS } from './player/costumes.js';
@@ -432,8 +433,14 @@ const vctx = { models: carModels, groundAt: (x, z, cur) => player.groundAt(x, z,
 function nearestParked(x, z, R = 3.2) { let best = null, bd = R; for (const c of street.cars) { const d = Math.hypot(c.x - x, c.z - z); if (d < bd) { bd = d; best = c; } } return best; }
 const _cm = new THREE.Matrix4();
 function parkedMesh(c, on) { const M = on ? street.carMatrix(c, _cm) : ZERO_M; for (let k = 0; k < c.inst.length; k += 2) { c.inst[k].setMatrixAt(c.inst[k + 1], M); c.inst[k].instanceMatrix.needsUpdate = true; } }
-const parkedLOD = MODEL_NAMES.length ? new ParkedLOD(scene, carModels, MODEL_NAMES, street, isTouch ? { cap: 8, radius: 35 } : { cap: 10, radius: 42 }) : null;
+const parkedLOD = MODEL_NAMES.length ? new ParkedLOD(scene, carModels, MODEL_NAMES, street, isTouch ? { cap: 18, radius: 60 } : { cap: 32, radius: 85 }) : null;
 if (parkedLOD) parkedLOD.hide = (c, hidden) => parkedMesh(c, !hidden);
+// trânsito com os carros reais (src/sim/traffic.js); ?semtransito desliga
+const traffic = MODEL_NAMES.length && !params.has('semtransito') ? new Traffic(scene, carModels, MODEL_NAMES, nav, (x, z) => terrain.heightAt(x, z) + Math.max(0, city.surfOffset(x, z)), {
+  count: isTouch ? 12 : 22, radius: isTouch ? 200 : 260,
+  blockers: () => { const out = [drive.car ? { x: drive.car.x, z: drive.car.z } : { x: player.x, z: player.z }];
+    for (const a of peds.agents) if (Math.abs(a.x - player.x) < 80 && Math.abs(a.z - player.z) < 80) out.push(a); return out; },
+}) : null;
 function setParkedVisible(c, on) {
   if (parkedLOD) { if (on) parkedLOD.skip.delete(c); else { parkedLOD.skip.add(c); if (parkedLOD.shown.delete(c)) parkedLOD.t = 0; } }
   parkedMesh(c, on && !(parkedLOD && parkedLOD.shown.has(c))); spatial.setPropsOff(c.x, c.z, !on); if (parkedLOD) parkedLOD.t = 0;
@@ -545,6 +552,7 @@ function frame(now) {
   if (pipoqueiro) pipoqueiro.userData.animate(dt, 0);
   treeLOD.update(dt, camera.position.x, camera.position.z, now / 1000);
   parkedLOD?.update(dt, player.x, player.z);
+  if (running) traffic?.update(dt, player.x, player.z);
 
   lodT -= dt;
   if (lodT <= 0) {
@@ -662,4 +670,4 @@ if (params.has('autostart')) $('play').click();
 requestAnimationFrame(frame);
 
 // acesso para testes automatizados
-window.__game = { bigmap, drive, parkedLOD, setHero, get persKey() { return persKey; }, enterCar, exitCar, peds, interact, nav, spatial, sim, events, waldir, street, urbano, scene, camera, renderer, terrain, player, cam, sky, city, world, landmarks, LM };
+window.__game = { bigmap, drive, parkedLOD, traffic, setHero, get persKey() { return persKey; }, enterCar, exitCar, peds, interact, nav, spatial, sim, events, waldir, street, urbano, scene, camera, renderer, terrain, player, cam, sky, city, world, landmarks, LM };
