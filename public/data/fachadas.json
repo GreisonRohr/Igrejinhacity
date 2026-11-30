@@ -32,7 +32,8 @@
 ],
 "awning": null,
 "obs": "Av. Castelo Branco: loja de eletro, faixa vermelha, vitrine",
-"band": true
+"band": true,
+"roof": "flat"
 },
 "307": {
 "lv": 2,
@@ -47,7 +48,8 @@
 ],
 "awning": null,
 "obs": "Av. Castelo Branco: loja larga, letreiro azul contínuo",
-"band": true
+"band": true,
+"roof": "flat"
 },
 "37": {
 "lv": 2,
@@ -60,7 +62,8 @@
 "#e5487a"
 ],
 "awning": null,
-"obs": "Av. Castelo Branco: sobrado cinza, sacada, loja de roupa"
+"obs": "Av. Castelo Branco: sobrado cinza, sacada, loja de roupa",
+"roof": "flat"
 },
 "40": {
 "lv": 1,
@@ -89,7 +92,8 @@
 "#f2e2c0"
 ],
 "awning": "#6b4a3a",
-"obs": "R. Gen. Ernesto Dorneles: prédio branco de 2 pav. (Escola de Música), térreo marrom Levi/Casa de Carnes"
+"obs": "R. Gen. Ernesto Dorneles: prédio branco de 2 pav. (Escola de Música), térreo marrom Levi/Casa de Carnes",
+"roof": "flat"
 },
 "1752": {
 "lv": 1,
@@ -123,7 +127,8 @@
 "shopC": "#86b6dd",
 "sign": null,
 "awning": null,
-"obs": "R. João Corrêa: loja com vitrine e torre azul"
+"obs": "R. João Corrêa: loja com vitrine e torre azul",
+"roof": "flat"
 },
 "643": {
 "lv": 2,
@@ -186,7 +191,8 @@
 ],
 "band": true,
 "awning": null,
-"obs": "R. Oswaldo Cruz: Panvel, pavilhão branco comprido com faixa azul no alto"
+"obs": "R. Oswaldo Cruz: Panvel, pavilhão branco comprido com faixa azul no alto",
+"roof": "flat"
 },
 "648": {
 "lv": 2,
@@ -200,7 +206,8 @@
 "#1a1a1a"
 ],
 "awning": null,
-"obs": "R. Oswaldo Cruz: oficina mecânica cinza de 2 pav. (Nelson Leuck & Cia)"
+"obs": "R. Oswaldo Cruz: oficina mecânica cinza de 2 pav. (Nelson Leuck & Cia)",
+"roof": "flat"
 },
 "649": {
 "lv": 1,
@@ -239,7 +246,8 @@
 "#ffffff"
 ],
 "awning": null,
-"obs": "R. Gen. Ernesto Dorneles: galeria térrea cinza (Galeria Werres, Bicho da Seda), base de pedra"
+"obs": "R. Gen. Ernesto Dorneles: galeria térrea cinza (Galeria Werres, Bicho da Seda), base de pedra",
+"roof": "flat"
 },
 "652": {
 "lv": 2,
@@ -254,7 +262,8 @@
 ],
 "band": true,
 "awning": null,
-"obs": "R. Gen. Ernesto Dorneles: academia azul com estacionamento ao lado"
+"obs": "R. Gen. Ernesto Dorneles: academia azul com estacionamento ao lado",
+"roof": "flat"
 },
 "656": {
 "lv": 2,
@@ -264,7 +273,8 @@
 "shopC": "#e9e9e7",
 "sign": null,
 "awning": null,
-"obs": "Av. Castelo Branco: prédio comercial cinza-escuro de 2 pav., vitrines"
+"obs": "Av. Castelo Branco: prédio comercial cinza-escuro de 2 pav., vitrines",
+"roof": "flat"
 },
 "658": {
 "lv": 3,
@@ -279,7 +289,314 @@
 ],
 "band": true,
 "awning": null,
-"obs": "R. Gen. Ernesto Dorneles: prédio branco de 3 pav., térreo de tijolo, imobiliária vermelha"
+"obs": "R. Gen. Ernesto Dorneles: prédio branco de 3 pav., térreo de tijolo, imobiliária vermelha",
+"roof": "flat"
+},
+"1756": {
+"lv": 1,
+"kind": "house",
+"roof": "gable",
+"wall": "#e3d8bf",
+"shop": false,
+"win": 1,
+"obs": "R. João Corrêa: casa de madeira creme com telha e cerca"
+},
+"1761": {
+"lv": 2,
+"kind": "commercial",
+"wall": "#1c6fe0",
+"win": 0,
+"shopC": "#1c6fe0",
+"sign": "MAGAZINE LUIZA",
+"signC": [
+"#1c6fe0",
+"#ffffff"
+],
+"band": true,
+"awning": null,
+"obs": "R. João Corrêa: Magazine Luiza, loja azul de pé-direito alto",
+"roof": "flat"
+},
+"1763": {
+"lv": 2,
+"kind": "commercial",
+"roof": "gable",
+"wall": "#f1efe8",
+"win": 1,
+"shopC": "#f2f0ea",
+"sign": "AGAFARMA",
+"signC": [
+"#f6c80a",
+"#1d3c8f"
+],
+"awning": "#f6c80a",
+"obs": "Av. Castelo Branco: sobrado branco de janelas vermelhas, toldo amarelo da Agafarma"
+},
+"1769": {
+"lv": 6,
+"kind": "commercial",
+"wall": "#e8d5b6",
+"win": 1,
+"balc": true,
+"sign": "MAXXI ECONÔMICA",
+"signC": [
+"#1e8a3a",
+"#ffffff"
+],
+"awning": null,
+"obs": "Av. Castelo Branco: prédio bege de 6 pav. com sacadas de madeira, farmácia no térreo"
+},
+"18050": {
+"kind": "commercial",
+"wall": "#f2f2f0",
+"win": 3,
+"sign": "MONJUÁ",
+"signC": [
+"#2a2a2a",
+"#e9d7b0"
+],
+"awning": null,
+"obs": "Av. Castelo Branco: torre de pastilha branca, loja Monjuá no térreo"
+},
+"19916": {
+"lv": 2,
+"kind": "commercial",
+"wall": "#a8744a",
+"win": 3,
+"shopC": "#2b2d30",
+"sign": null,
+"awning": null,
+"obs": "Av. Castelo Branco: comercial de 2 pav., fachada de ripas de madeira, térreo de vidro escuro",
+"roof": "flat"
+},
+"2041": {
+"lv": 1,
+"kind": "commercial",
+"roof": "gable",
+"wall": "#b6573c",
+"win": 0,
+"shopC": "#efe8d8",
+"sign": "CORREIOS",
+"signC": [
+"#f5d000",
+"#1d4fa3"
+],
+"awning": null,
+"obs": "Av. Castelo Branco: agência pequena de tijolo à vista com telha"
+},
+"21504": {
+"kind": "commercial",
+"wall": "#d6d7d7",
+"win": 3,
+"shop": false,
+"balc": true,
+"obs": "R. João Corrêa: torre residencial cinza com base de pastilha e garagem"
+},
+"22438": {
+"kind": "commercial",
+"wall": "#f2f2f0",
+"win": 3,
+"sign": "ARMAZÉM TECNOLOGIA",
+"signC": [
+"#1a1a1a",
+"#f0c419"
+],
+"awning": null,
+"obs": "R. João Corrêa: Edifício Orlando, pastilha branca e base de granito preto"
+},
+"23566": {
+"lv": 2,
+"kind": "commercial",
+"wall": "#9d9b97",
+"win": 0,
+"shop": false,
+"obs": "Trav. Santos Dumont: prédio em obra, concreto cinza"
+},
+"2642": {
+"lv": 1,
+"kind": "commercial",
+"roof": "gable",
+"wall": "#b98a55",
+"win": 1,
+"shop": false,
+"obs": "Rua Coberta: quiosque/chalé de madeira da feira"
+},
+"2679": {
+"kind": "industrial",
+"wall": "#e6dbc1",
+"shop": false,
+"obs": "Av. Castelo Branco: pavilhão creme de concreto com pilastras e venezianas (fábrica)"
+},
+"28597": {
+"kind": "commercial",
+"wall": "#d9d9d6",
+"win": 3,
+"shopC": "#d8202a",
+"sign": null,
+"awning": null,
+"balc": true,
+"obs": "R. João Corrêa: torre na esquina, loja vermelha no térreo"
+},
+"2909": {
+"lv": 1,
+"kind": "commercial",
+"wall": "#a9563c",
+"win": 0,
+"shopC": "#9fb6c4",
+"sign": "BANRISUL",
+"signC": [
+"#1c3f94",
+"#ffffff"
+],
+"awning": null,
+"obs": "Av. Castelo Branco: agência Banrisul térrea de pé-direito alto, tijolo à vista, frente de vidro, cobertura em dobras",
+"roof": "flat"
+},
+"3868": {
+"lv": 1,
+"kind": "commercial",
+"wall": "#f3f3f2",
+"win": 0,
+"shopC": "#f1f1f0",
+"sign": null,
+"awning": "#1f3f9a",
+"obs": "Av. Castelo Branco: prédio térreo branco com faixa azul",
+"roof": "flat"
+},
+"3877": {
+"lv": 3,
+"kind": "commercial",
+"wall": "#e6d5b5",
+"win": 3,
+"shopC": "#e9dcc4",
+"sign": null,
+"awning": null,
+"obs": "R. Gen. Ernesto Dorneles: prédio de 3 pav. creme com faixa vinho no alto, lojas no térreo",
+"roof": "flat"
+},
+"3878": {
+"lv": 1,
+"kind": "commercial",
+"wall": "#f1f0ec",
+"win": 0,
+"shopC": "#3b3027",
+"sign": "TRIBU'S",
+"signC": [
+"#f1f0ec",
+"#3a2a1a"
+],
+"awning": "#8b8f93",
+"obs": "R. Gen. Ernesto Dorneles: restaurante térreo branco com base de pedra e marquise metálica",
+"roof": "flat"
+},
+"3880": {
+"lv": 1,
+"kind": "commercial",
+"wall": "#7e8487",
+"win": 0,
+"shopC": "#7e8487",
+"sign": null,
+"awning": "#e85a2a",
+"obs": "R. Gen. Ernesto Dorneles: térreo cinza com platibanda laranja",
+"roof": "flat"
+},
+"4129": {
+"kind": "commercial",
+"roof": "flat",
+"wall": "#d9d9d7",
+"win": 3,
+"shop": false,
+"balc": true,
+"obs": "R. João Corrêa: prédio residencial cinza com garagens no térreo"
+},
+"4246": {
+"kind": "industrial",
+"wall": "#4fc6a6",
+"shop": false,
+"obs": "R. João Corrêa: pavilhão metálico verde-água"
+},
+"4248": {
+"lv": 1,
+"kind": "house",
+"roof": "gable",
+"wall": "#d8d1c3",
+"shop": false,
+"win": 1,
+"obs": "R. João Corrêa: casa antiga de telha atrás de muro grafitado"
+},
+"4679": {
+"lv": 2,
+"kind": "commercial",
+"wall": "#a8744a",
+"win": 3,
+"shopC": "#2b2d30",
+"sign": null,
+"awning": null,
+"obs": "Av. Castelo Branco: mesmo prédio de ripas de madeira",
+"roof": "flat"
+},
+"5353": {
+"lv": 2,
+"kind": "commercial",
+"wall": "#9d7c80",
+"win": 3,
+"shopC": "#cbbbb2",
+"sign": "FERRAGEM MARLENE",
+"signC": [
+"#6a4a4f",
+"#ffffff"
+],
+"awning": null,
+"obs": "R. Oswaldo Cruz: ferragem de 2 pav. em tom vinho-rosado com base de pedra",
+"roof": "flat"
+},
+"5354": {
+"lv": 2,
+"kind": "commercial",
+"wall": "#e6e8ea",
+"win": 0,
+"shopC": "#5e8fbf",
+"sign": null,
+"awning": null,
+"obs": "R. João Corrêa: sobrado de chapa branca com térreo de vidro azul",
+"roof": "flat"
+},
+"8353": {
+"kind": "industrial",
+"wall": "#d8d8d5",
+"shop": false,
+"obs": "R. João Corrêa: pavilhão branco junto à praça de estacionamento"
+},
+"8762": {
+"lv": 1,
+"kind": "commercial",
+"roof": "gable",
+"wall": "#5c80a9",
+"win": 1,
+"shopC": "#7a5a3e",
+"sign": "MÓVEIS OLIVEIRA",
+"signC": [
+"#1a1a1a",
+"#d8b45a"
+],
+"awning": "#6e5a44",
+"obs": "R. Gen. Ernesto Dorneles: casinha azul de madeira com telha, fábrica de móveis"
+},
+"9184": {
+"lv": 1,
+"kind": "commercial",
+"wall": "#79c83d",
+"win": 0,
+"shopC": "#79c83d",
+"sign": "TCHENUTRI",
+"signC": [
+"#1a1a1a",
+"#f0b030"
+],
+"band": true,
+"awning": null,
+"obs": "R. João Corrêa: loja de produtos naturais verde com letreiro preto",
+"roof": "flat"
 }
 }
 }
